@@ -16264,6 +16264,17 @@ async function submitForceReset() {
 </script>
 <style id="ppCreatorCss">
 #ppBarWrap{display:flex;align-items:center;gap:.8rem;}
+/* ===== Details bar next to the creator avatar =====
+   JS (renderCreator) adds .pp-hasav to #ppBarWrap while the avatar shows. Then the cells become fixed squares (--sq) in a 2-col grid.
+   No avatar = the normal wide bar, untouched. */
+#ppBarWrap.pp-hasav{--sq:min(112px,calc((100vw - 2rem - 100px - .8rem - 2px) / 2));}
+#ppBarWrap.pp-hasav #ppBar{flex:none!important;display:grid!important;grid-template-columns:repeat(2,var(--sq))!important;width:max-content!important;margin-bottom:0!important;}
+#ppBarWrap.pp-hasav #ppBar:has(.pp-col:only-child){grid-template-columns:var(--sq)!important;}
+#ppBarWrap.pp-hasav #ppBar .pp-col{aspect-ratio:1/1!important;width:auto!important;max-width:none!important;min-width:0!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:.35rem!important;padding:.6rem!important;overflow:hidden;border:0!important;}
+#ppBarWrap.pp-hasav #ppBar .pp-col:nth-child(even){border-left:1px solid rgba(128,128,128,.25)!important;}
+#ppBarWrap.pp-hasav #ppBar .pp-col:nth-child(n+3){border-top:1px solid rgba(128,128,128,.25)!important;}
+#ppBarWrap.pp-hasav #ppBar .pp-col div{width:100%;}
+#ppBarWrap.pp-hasav #ppBar .pp-col b{white-space:normal!important;overflow-wrap:anywhere;font-size:.8rem!important;line-height:1.25;}
 #ppBarWrap #ppBar{flex:1 1 0;min-width:0;}
 #ppCreator{display:none;flex:none;width:88px;flex-direction:column;align-items:center;text-align:center;gap:.3rem;}
 #ppCreator.on{display:flex;}
@@ -16375,13 +16386,13 @@ async function submitForceReset() {
 
   function renderCreator() {
     var c = $("ppCreator"); if (!c) return;
-    if (!creator) { c.className = ""; c.innerHTML = ""; return; }
+    if (!creator) { c.className = ""; c.innerHTML = ""; var _w0 = $("ppBarWrap"); if (_w0) _w0.classList.remove("pp-hasav"); return; }
     var nm = "@" + creator.username;
     var st = creator.avatarUrl ? ' style="background-image:url(\'' + esc(creator.avatarUrl) + '\')"' : "";
     var ini = creator.avatarUrl ? "" : esc((creator.username || "?").charAt(0).toUpperCase());
     var fb = (creator.isSelf || creator.following) ? "" : '<button type="button" id="ppFollowBtn" class="pp-fb">' + IC_ADD + "</button>";
     var n = creator.followers || 0;
-    c.className = "on"; c.setAttribute("data-u", creator.username);
+    c.className = "on"; c.setAttribute("data-u", creator.username); var _w1 = $("ppBarWrap"); if (_w1) _w1.classList.add("pp-hasav");
     c.innerHTML = '<div class="pp-av"' + st + ">" + ini + fb + '</div><div class="pp-cn">' + esc(nm) + '</div>' + (creator.verified ? '<div class="pp-rl" style="display:flex;align-items:center;justify-content:center;gap:3px;margin-top:2px;font-size:12px;font-weight:600;color:#eeb32a;white-space:nowrap"><svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:#1d9bf0;flex:none"><path d="M23,12l-2.44-2.79l0.34-3.69l-3.61-0.82L15.4,1.5L12,2.96L8.6,1.5L6.71,4.69L3.1,5.5L3.44,9.2L1,12l2.44,2.79l-0.34,3.7 l3.61,0.82L8.6,22.5l3.4-1.47l3.4,1.46l1.89-3.19l3.61-0.82l-0.34-3.69L23,12z M10.09,16.72l-3.8-3.81l1.48-1.48l2.32,2.33 l5.85-5.87l1.48,1.48L10.09,16.72z"/></svg><span>' + esc(({vj:"VJ",filmmaker:"Filmmaker",producer:"Production company"})[creator.role] || "Verified") + '</span></div>' : "");
   }
 
