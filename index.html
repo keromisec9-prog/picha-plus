@@ -5122,10 +5122,11 @@ async function _renderPromotedRowInner(cards) {
   sec.className = 'content-section';
   var _o2 = document.getElementById('promoSection'); if (_o2) _o2.remove();
   sec.id = 'promoSection';
-  sec.innerHTML = '<div class="row-header" style="margin-top:1.1rem;"><div class="row-title">Featured Titles <span class="fp-tag" style="margin-left:8px;vertical-align:middle;opacity:.5;">SPONSORED</span></div></div><div class="scroll-row" id="row-promoted"></div>';
+  sec.innerHTML = '<div class="row-header" style="margin-top:1.1rem;"><div class="row-title">Featured Titles <span class="fp-tag" style="margin-left:8px;vertical-align:middle;opacity:.5;">SPONSORED</span></div><button class="row-see-all" onclick="openCategory('Featured Titles', window._promoItems || [])"><span class="material-symbols-rounded" style="font-size:28px;color:#fff;vertical-align:middle;">arrow_forward</span></button></div><div class="scroll-row" id="row-promoted"></div>';
   anchor.parentNode.insertBefore(sec, anchor.nextSibling);
   sec.classList.add('promo-in');
   sec.addEventListener('animationend', function () { sec.classList.remove('promo-in'); }, { once: true });
+  window._promoItems = items;
   renderRow('row-promoted', items);
   _promoCardMap = map;
   sec.addEventListener('click', function (ev) {
