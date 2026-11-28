@@ -16267,16 +16267,13 @@ async function submitForceReset() {
 <style id="ppCreatorCss">
 #ppBarWrap{display:flex;align-items:center;gap:.8rem;}
 /* ===== Details bar next to the creator avatar =====
-   JS (renderCreator) adds .pp-hasav to #ppBarWrap while the avatar shows. Cells become fixed squares (--sq), max two per row,
-   and the bar shrinks to fit them: one cell = one square, up to four = a 2x2 block. No avatar = the normal wide bar, untouched.
-   Which cells exist is decided by updateBar(): Voice always; Audio/Dub/Subtitles only when the narrative has a "lang -> lang" pair. */
-#ppBarWrap.pp-hasav{--sq:min(104px,calc((100vw - 2rem - 100px - .8rem - 2px) / 2));}
-#ppBarWrap.pp-hasav #ppBar{flex:none!important;display:flex!important;flex-wrap:wrap!important;width:fit-content!important;max-width:calc(var(--sq) * 2 + 2px)!important;margin-bottom:0!important;}
-#ppBarWrap.pp-hasav #ppBar .pp-col{flex:0 0 var(--sq)!important;width:var(--sq)!important;height:var(--sq)!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:.3rem!important;padding:.55rem!important;overflow:hidden;border:0!important;}
-#ppBarWrap.pp-hasav #ppBar .pp-col:nth-child(even){border-left:1px solid rgba(128,128,128,.25)!important;}
-#ppBarWrap.pp-hasav #ppBar .pp-col:nth-child(n+3){border-top:1px solid rgba(128,128,128,.25)!important;}
-#ppBarWrap.pp-hasav #ppBar .pp-col div{width:100%;}
-#ppBarWrap.pp-hasav #ppBar .pp-col b{white-space:normal!important;overflow-wrap:anywhere;font-size:.8rem!important;line-height:1.25;}
+   JS (renderCreator) adds .pp-hasav to #ppBarWrap while the avatar shows. The bar keeps its normal 2x2 layout and row height;
+   the avatar just takes the space on the right, so the bar gets narrower and the cells are tightened to fit.
+   Cells: updateBar() builds all four when the avatar shows (an em dash where the title has no data). */
+#ppBarWrap.pp-hasav #ppBar .pp-col{gap:.4rem!important;padding:.7rem .5rem!important;}
+#ppBarWrap.pp-hasav #ppBar .pp-col svg{width:20px!important;height:20px!important;}
+#ppBarWrap.pp-hasav #ppBar .pp-col small{font-size:.58rem!important;}
+#ppBarWrap.pp-hasav #ppBar .pp-col b{font-size:.74rem!important;}
 #ppBarWrap #ppBar{flex:1 1 0;min-width:0;}
 #ppCreator{display:none;flex:none;width:88px;flex-direction:column;align-items:center;text-align:center;gap:.3rem;}
 #ppCreator.on{display:flex;}
