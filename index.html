@@ -15660,6 +15660,8 @@ function _serHeroPolish(s) {
     bar.innerHTML = cols.map(function (c) {
       return '<div class="pp-col">' + svg(c[0], 24) + "<div><small>" + c[1] + "</small><b>" + esc(c[2]) + "</b></div></div>";
     }).join("");
+    if (full) bar.style.height = (window._ppBarH || 93.5) + "px";
+    else { bar.style.height = ""; var _h = bar.getBoundingClientRect().height; if (cols.length === 4 && _h > 60) window._ppBarH = _h; }
   }
   window._ppUpdateBar = function () { window._ppKeep = true; try { updateBar(); } finally { window._ppKeep = false; } };
   function renderMeta(item, d) {
@@ -16267,6 +16269,12 @@ async function submitForceReset() {
 </script>
 <style id="ppCreatorCss">
 #ppBarWrap{display:flex;align-items:center;gap:.8rem;}
+/* Same layout with or without a creator avatar: the avatar is out of flow (centered on the right) so it never changes the row height,
+   the bar is locked to the measured normal height (JS sets it), and the like/dislike buttons always take their own full-width row. */
+#ppBarWrap.pp-hasav{position:relative;}
+#ppBarWrap.pp-hasav #ppBar{flex:none!important;width:calc(100% - 100px - .8rem)!important;grid-auto-rows:1fr;}
+#ppBarWrap.pp-hasav #ppCreator{position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0!important;}
+#ppRow #fyFeedbackBtns{flex:1 1 100%!important;}
 /* Title switch: JS adds .pp-swap to #ppBarWrap (fast hide), removes it when the bar and avatar have settled (slow fade in). */
 #ppBarWrap{transition:opacity .45s ease;}
 #ppBarWrap.pp-swap{opacity:0;transition:none;}
