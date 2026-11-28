@@ -16787,8 +16787,8 @@ async function submitForceReset() {
 
   // ---- Details area fade (#ppBarWrap): hidden while a title switch settles, then faded back in ----
   var _fadeTm = 0, _fadeMax = 0;
-  function ppFadeIn() { clearTimeout(_fadeTm); clearTimeout(_fadeMax); var w = $("ppBarWrap"); if (w) w.classList.remove("pp-swap"); }
-  function ppFadeOut() { var w = $("ppBarWrap"); if (!w) return; w.classList.add("pp-swap"); clearTimeout(_fadeMax); _fadeMax = setTimeout(ppFadeIn, 450); }
+  function ppFadeIn() { clearTimeout(_fadeTm); clearTimeout(_fadeMax); var w = $("ppBarWrap"); if (w) { w.classList.remove("pp-swap"); w.style.minHeight = ""; } }
+  function ppFadeOut() { var w = $("ppBarWrap"); if (!w) return; if (!w.classList.contains("pp-swap")) { var _h = w.getBoundingClientRect().height; if (_h > 0) w.style.minHeight = _h + "px"; } w.classList.add("pp-swap"); clearTimeout(_fadeMax); _fadeMax = setTimeout(ppFadeIn, 600); }
   function ppSettle() { var w = $("ppBarWrap"); if (!w || !w.classList.contains("pp-swap")) return; clearTimeout(_fadeTm); _fadeTm = setTimeout(ppFadeIn, 180); }
   window._ppFadeOut = ppFadeOut;
   function fixBar() {
