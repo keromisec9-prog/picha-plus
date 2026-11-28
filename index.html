@@ -16266,6 +16266,9 @@ async function submitForceReset() {
 </script>
 <style id="ppCreatorCss">
 #ppBarWrap{display:flex;align-items:center;gap:.8rem;}
+/* Title switch: JS adds .pp-swap to #ppBarWrap (fast hide), removes it when the bar and avatar have settled (slow fade in). */
+#ppBarWrap{transition:opacity .28s ease;}
+#ppBarWrap.pp-swap{opacity:0;transition:opacity .08s ease;}
 /* ===== Details bar next to the creator avatar =====
    JS (renderCreator) adds .pp-hasav to #ppBarWrap while the avatar shows. The bar keeps its normal 2x2 layout and row height;
    the avatar just takes the space on the right, so the bar gets narrower and the cells are tightened to fit.
@@ -16391,7 +16394,7 @@ async function submitForceReset() {
     var ini = creator.avatarUrl ? "" : esc((creator.username || "?").charAt(0).toUpperCase());
     var fb = (creator.isSelf || creator.following) ? "" : '<button type="button" id="ppFollowBtn" class="pp-fb">' + IC_ADD + "</button>";
     var n = creator.followers || 0;
-    c.className = "on"; c.setAttribute("data-u", creator.username); var _w1 = $("ppBarWrap"); if (_w1) _w1.classList.add("pp-hasav"); if (window._ppUpdateBar) window._ppUpdateBar();
+    c.className = "on"; c.setAttribute("data-u", creator.username); var _w1 = $("ppBarWrap"); if (_w1) _w1.classList.add("pp-hasav"); if (window._ppUpdateBar) window._ppUpdateBar(); ppSettle();
     c.innerHTML = '<div class="pp-av"' + st + ">" + ini + fb + '</div><div class="pp-cn">' + esc(nm) + '</div>' + (creator.verified ? '<div class="pp-rl" style="display:flex;align-items:center;justify-content:center;gap:3px;margin-top:2px;font-size:12px;font-weight:600;color:#eeb32a;white-space:nowrap"><svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:#1d9bf0;flex:none"><path d="M23,12l-2.44-2.79l0.34-3.69l-3.61-0.82L15.4,1.5L12,2.96L8.6,1.5L6.71,4.69L3.1,5.5L3.44,9.2L1,12l2.44,2.79l-0.34,3.7 l3.61,0.82L8.6,22.5l3.4-1.47l3.4,1.46l1.89-3.19l3.61-0.82l-0.34-3.69L23,12z M10.09,16.72l-3.8-3.81l1.48-1.48l2.32,2.33 l5.85-5.87l1.48,1.48L10.09,16.72z"/></svg><span>' + esc(({vj:"VJ",filmmaker:"Filmmaker",producer:"Production company"})[creator.role] || "Verified") + '</span></div>' : "");
   }
 
@@ -16773,6 +16776,11 @@ async function submitForceReset() {
   }
   try { document.addEventListener("scroll", function () { if (!key || !more) return; clearTimeout(v2tm); v2tm = setTimeout(maybeMore, 120); }, { capture: true, passive: true }); } catch (e) {}
 
+  // ---- Details area fade (#ppBarWrap): hidden while a title switch settles, then faded back in ----
+  var _fadeTm = 0, _fadeMax = 0;
+  function ppFadeIn() { clearTimeout(_fadeTm); clearTimeout(_fadeMax); var w = $("ppBarWrap"); if (w) w.classList.remove("pp-swap"); }
+  function ppFadeOut() { var w = $("ppBarWrap"); if (!w) return; w.classList.add("pp-swap"); clearTimeout(_fadeMax); _fadeMax = setTimeout(ppFadeIn, 450); }
+  function ppSettle() { var w = $("ppBarWrap"); if (!w || !w.classList.contains("pp-swap")) return; clearTimeout(_fadeTm); _fadeTm = setTimeout(ppFadeIn, 180); }
   function fixBar() {
     var b = $("ppBar"); if (!b) return;
     if (b.style.display === "none" || !b.innerHTML.trim()) {
@@ -16790,7 +16798,7 @@ async function submitForceReset() {
     if (!it) return;
     var k = String(it.catalogKey || it.catalog_key || it.id || it.tmdbId || "");
     if (!k || k === key) return;
-    key = k; creator = null; items = []; total = 0; more = false;
+    key = k; creator = null; items = []; total = 0; more = false; ppFadeOut();
     renderCreator(); renderComments();
     fetchCreator(k); loadComments(false);
   }
