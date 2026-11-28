@@ -15640,6 +15640,7 @@ function _serHeroPolish(s) {
   function updateBar() {
     var n = $("infoNarrative"), bar = $("ppBar");
     if (!n || !bar) return;
+    if (!window._ppKeep && window._ppFadeOut) window._ppFadeOut(); // title text changed: hide before paint, fade back in once settled
     var c = n.cloneNode(true);
     [].forEach.call(c.querySelectorAll(".material-symbols-rounded"), function (e) { e.remove(); });
     var parts = (c.textContent || "").split("\u00b7").map(function (x) { return x.trim(); }).filter(Boolean);
@@ -15660,7 +15661,7 @@ function _serHeroPolish(s) {
       return '<div class="pp-col">' + svg(c[0], 24) + "<div><small>" + c[1] + "</small><b>" + esc(c[2]) + "</b></div></div>";
     }).join("");
   }
-  window._ppUpdateBar = updateBar;
+  window._ppUpdateBar = function () { window._ppKeep = true; try { updateBar(); } finally { window._ppKeep = false; } };
   function renderMeta(item, d) {
     var yr = (item.release_date || item.first_air_date || "").slice(0, 4);
     var rt = item.vote_average ? Number(item.vote_average).toFixed(1) : "";
@@ -16267,8 +16268,8 @@ async function submitForceReset() {
 <style id="ppCreatorCss">
 #ppBarWrap{display:flex;align-items:center;gap:.8rem;}
 /* Title switch: JS adds .pp-swap to #ppBarWrap (fast hide), removes it when the bar and avatar have settled (slow fade in). */
-#ppBarWrap{transition:opacity .28s ease;}
-#ppBarWrap.pp-swap{opacity:0;transition:opacity .08s ease;}
+#ppBarWrap{transition:opacity .45s ease;}
+#ppBarWrap.pp-swap{opacity:0;transition:none;}
 /* ===== Details bar next to the creator avatar =====
    JS (renderCreator) adds .pp-hasav to #ppBarWrap while the avatar shows. The bar keeps its normal 2x2 layout and row height;
    the avatar just takes the space on the right, so the bar gets narrower and the cells are tightened to fit.
@@ -16781,6 +16782,7 @@ async function submitForceReset() {
   function ppFadeIn() { clearTimeout(_fadeTm); clearTimeout(_fadeMax); var w = $("ppBarWrap"); if (w) w.classList.remove("pp-swap"); }
   function ppFadeOut() { var w = $("ppBarWrap"); if (!w) return; w.classList.add("pp-swap"); clearTimeout(_fadeMax); _fadeMax = setTimeout(ppFadeIn, 450); }
   function ppSettle() { var w = $("ppBarWrap"); if (!w || !w.classList.contains("pp-swap")) return; clearTimeout(_fadeTm); _fadeTm = setTimeout(ppFadeIn, 180); }
+  window._ppFadeOut = ppFadeOut;
   function fixBar() {
     var b = $("ppBar"); if (!b) return;
     if (b.style.display === "none" || !b.innerHTML.trim()) {
