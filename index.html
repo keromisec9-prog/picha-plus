@@ -4108,6 +4108,21 @@ function saveProgress(id, pos, dur, forceSync, title) {
     </div>
   </div>
 </div>
+<script>(function(){try{
+var v=sessionStorage.getItem('mp_rc_open');if(!v)return;
+sessionStorage.removeItem('mp_rc_open');
+if(Date.now()-Number(v)>1800000)return;
+if(new URLSearchParams(location.search).get('coins'))return;
+var t=localStorage.getItem('pichaplus_session');if(!t)return;
+window.__rcRestore=1;
+document.getElementById('rechargeModal').classList.add('active');
+document.body.style.overflow='hidden';
+var c=JSON.parse(localStorage.getItem('mp_coin_bal')||'null');
+if(c&&c.t===t.slice(-8))document.getElementById('rcBal').textContent=Number(c.b).toLocaleString('en-US');
+var D=[[50,0,1000],[100,5,2000],[150,10,3000],[250,25,5000],[500,75,10000],[750,150,15000],[1000,250,20000],[1250,375,25000]];
+document.getElementById('rcGrid').innerHTML=D.map(function(p,i){return '<button type="button" class="rc-pack'+(i?'':' sel')+'" data-id="c'+(i+1)+'"><div class="rc-n"><img src="img/coin-96.webp" alt="" width="20" height="20"><span>'+p[0].toLocaleString('en-US')+'</span></div><div class="rc-b">'+(p[1]?'+'+p[1]:'&nbsp;')+'</div><div class="rc-p">UGX '+p[2].toLocaleString('en-US')+'</div></button>';}).join('');
+document.getElementById('rcPay').textContent='Recharge \u00b7 UGX 1,000';
+}catch(e){}})();</script>
 <div class="modal-overlay" id="accountSettingsModal">
   <div class="modal-box">
     <div class="modal-header">
@@ -19383,15 +19398,8 @@ window._coinSet = function(n){
   window.addEventListener('pageshow',function(e){if(e.persisted){try{sessionStorage.removeItem('mp_rc_open');}catch(x){}}});
   (function(){
     try{
-      var v=sessionStorage.getItem('mp_rc_open');
-      if(!v)return;
-      sessionStorage.removeItem('mp_rc_open');
-      if(Date.now()-Number(v)>1800000)return;
-      if(new URLSearchParams(location.search).get('coins'))return;
-      if(!tok())return;
-      var go=function(){if(window.openRecharge)window.openRecharge();};
-      if(document.readyState==='complete')setTimeout(go,0);
-      else window.addEventListener('load',function(){setTimeout(go,300);});
+      if(!window.__rcRestore)return;
+      setTimeout(function(){if(window.openRecharge)window.openRecharge();},1500);
     }catch(e){}
   })();
 })();
