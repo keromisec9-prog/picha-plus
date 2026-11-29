@@ -19359,7 +19359,7 @@ window._coinSet = function(n){
     fetch(base()+'/coins/checkout',{method:'POST',headers:{'Content-Type':'application/json','X-Session-Token':t,'X-Device-Id':dev()},body:JSON.stringify({packId:sel})})
       .then(function(r){return r.json().catch(function(){return {};});})
       .then(function(d){
-        if(d&&d.ok&&d.redirectUrl){try{sessionStorage.setItem('mp_rc_open',String(Date.now()));}catch(x){}location.href=d.redirectUrl;return;}
+        if(d&&d.ok&&d.redirectUrl){busy=false;btn.disabled=false;label();window.openCoinPayment(d.redirectUrl,d.ref,cur().ugx);return;}
         throw new Error((d&&d.error)||'Payment could not be started');
       })
       .catch(function(e){err.textContent=(e&&e.message)||'Payment could not be started';busy=false;btn.disabled=false;label();});
@@ -19402,6 +19402,61 @@ window._coinSet = function(n){
       setTimeout(function(){if(window.openRecharge)window.openRecharge();},1500);
     }catch(e){}
   })();
+})();
+</script>
+<script id="coin-pay-js">
+(function(){
+  var pollT=0,tries=0,ref='',busy=false;
+  function $(i){return document.getElementById(i);}
+  function base(){return (typeof API!=='undefined'&&API)?API:'https://api.mypicha.uk';}
+  function tok(){try{return localStorage.getItem('pichaplus_session')||'';}catch(e){return '';}}
+  function dev(){try{return typeof getDeviceId==='function'?getDeviceId():'';}catch(e){return '';}}
+  function isOpen(){var pm=$('paymentModal');return !!(pm&&pm.classList.contains('active'));}
+  function stop(){clearTimeout(pollT);pollT=0;}
+  function next(){stop();if(!ref||!isOpen())return;if(++tries>40)return;pollT=setTimeout(check,5000);}
+  function check(){
+    if(!ref||busy)return;
+    busy=true;
+    fetch(base()+'/coins/verify?ref='+encodeURIComponent(ref),{headers:{'X-Session-Token':tok(),'X-Device-Id':dev()}})
+      .then(function(r){return r.json();})
+      .then(function(d){
+        busy=false;
+        if(d&&d.ok&&d.status==='paid'){
+          ref='';stop();
+          if(window._coinSet)window._coinSet(Number(d.balance));
+          try{showToast('Coins added to your wallet','gold');}catch(e){}
+          if(isOpen()&&typeof window._payBack==='function')window._payBack();
+          return;
+        }
+        if(!isOpen()){ref='';return;}
+        next();
+      })
+      .catch(function(){busy=false;if(!isOpen()){ref='';return;}next();});
+  }
+  window.openCoinPayment=function(url,r,ugx){
+    ref=r;tries=0;busy=false;stop();
+    window._payOrigin='recharge';window._payOriginNext=null;
+    $('paymentTitle').textContent='Coins \u2014 UGX '+Number(ugx).toLocaleString('en-US');
+    $('paymentLoading').style.display='none';
+    var f=$('paymentFrame');f.src=url;f.style.display='block';
+    $('paymentModal').classList.add('active');
+    window._paymentScrollY=window.scrollY||window.pageYOffset||0;
+    var de=document.documentElement.style,b=document.body.style;
+    de.overflow='hidden';b.position='fixed';b.top='-'+window._paymentScrollY+'px';b.left='0';b.right='0';b.overflow='hidden';
+    pollT=setTimeout(check,8000);
+  };
+  window.addEventListener('message',function(e){
+    if(e.origin!==location.origin)return;
+    var d=e.data;
+    if(d&&d.type==='mp-coins-done')check();
+  });
+  var pm=$('paymentModal');
+  if(pm)new MutationObserver(function(){
+    if(pm.classList.contains('active'))return;
+    var rc=$('rechargeModal');
+    if(rc&&rc.classList.contains('active'))document.body.style.overflow='hidden';
+    if(ref)check();
+  }).observe(pm,{attributes:true,attributeFilter:['class']});
 })();
 </script>
 </body>
