@@ -2971,6 +2971,7 @@ function fmtD(v){
     var tries=0;
     (function chk(){
       api('/studio/boost/verify?ref='+encodeURIComponent(ref)).then(function(res){
+      var _vb=(res&&res.body)||{};if(_vb.status==='active'){try{localStorage.removeItem('ffFpCache')}catch(e){}}
         var b=res.body||{};
         if(b.status==='active'){bxToast(b.queued?'Payment received. Your boost starts automatically when the current one ends.':'Payment received. Your profile is now featured.');loadBoost();return}
         if(b.payment==='Failed'||b.payment==='Invalid'){bxToast('Payment was not completed.');return}
