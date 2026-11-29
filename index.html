@@ -17307,6 +17307,8 @@ body.pp-in-profile #serCreator{cursor:default}
     if (!document.hidden) { chk(); tryReload(); }
   });
   setInterval(tryReload, 5000);
+  /*ppUpd*/ setInterval(function () { if (!document.hidden) chk(); }, 60000);
+  ['focus', 'pageshow', 'online'].forEach(function (ev) { window.addEventListener(ev, chk); });
   chk();
 })();
 </script>
