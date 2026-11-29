@@ -12559,7 +12559,7 @@ function _bnLoadFeatured() {
       var b = document.getElementById('vrFeat');
       if (!b) return;
       var list = (d && d.items) || [];
-      if (!list.length) { b.innerHTML = ''; return; }
+      if (!list.length) { b.innerHTML = ''; window._fpList = []; return; }
       window._fpList = list;
       b.innerHTML = '<div class="fp-h"><span>Featured Profiles</span><span class="fp-tag">SPONSORED</span></div><div class="fp-row">' +
         list.map(function (p, i) {
@@ -17758,7 +17758,7 @@ window._mpfWatchFull=function(idx){
   function fpPool(){
     var l = window._fpList; if (l && l.length) return l;
     if (fpMem && fpMem.length) return fpMem;
-    try { var c = JSON.parse(localStorage.getItem("ffFpCache") || "null"); if (c && c.items && c.items.length) { fpMem = c.items; return fpMem; } } catch(e){}
+    try { var c = JSON.parse(localStorage.getItem("ffFpCache") || "null"); if (c && c.items && c.items.length && Date.now() - c.t < 600000) { fpMem = c.items; return fpMem; } } catch(e){}
     return [];
   }
   function fpFetch(){
@@ -17774,6 +17774,10 @@ window._mpfWatchFull=function(idx){
         .then(function(d){
           var items = (d && d.items) || [];
           if (items.length) { fpMem = items; try { localStorage.setItem("ffFpCache", JSON.stringify({ t: Date.now(), items: items })); } catch(e){} }
+          else if (d && d.ok) { // server says nobody is boosted: drop every copy and any section already drawn
+            fpMem = null; window._fpList = []; try { localStorage.removeItem("ffFpCache"); } catch(e){}
+            var _old = document.querySelectorAll("#fyFeed .ff-fp"); for (var _i = 0; _i < _old.length; _i++) if (_old[_i].parentNode) _old[_i].parentNode.removeChild(_old[_i]);
+          }
           fpBusy = false;
           var w = document.querySelectorAll("#fyFeed .ff-fp[data-w]");
           for (var i = 0; i < w.length; i++) fpFill(w[i]);
