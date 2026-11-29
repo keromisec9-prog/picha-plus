@@ -17287,7 +17287,7 @@ body.pp-in-profile #serCreator{cursor:default}
   var hadCtl = !!navigator.serviceWorker.controller, pending = false;
   function playing() {
     var v = document.querySelectorAll('video');
-    for (var i = 0; i < v.length; i++) if (!v[i].paused && !v[i].ended) return true;
+    for (var i = 0; i < v.length; i++) if (!v[i].paused && !v[i].ended && (!v[i].muted || (v[i].closest && v[i].closest('#playerModal')))) return true;
     return false;
   }
   function tryReload() {
