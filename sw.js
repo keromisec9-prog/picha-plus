@@ -1,4 +1,4 @@
-const CACHE_NAME = 'picha-plus-20261130-004042';
+const CACHE_NAME = 'picha-plus-20261130-004757';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -83,14 +83,27 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // NETWORK-FIRST-NAV: pages always come fresh from the network; cache is only the offline fallback
+  // SWR-NAV: open instantly from cache, refresh in background, tell pages when the HTML changed
   if (e.request.mode === 'navigate' || url.pathname === '/' || url.pathname === '/index.html') {
-    e.respondWith(
-      fetch(new Request(url.href, { cache: 'no-cache' })).then(res => {
-        if (res.ok) { const clone = res.clone(); caches.open(CACHE_NAME).then(c => c.put(e.request, clone)); }
+    e.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = (await cache.match('/index.html')) || (await cache.match('/')) || (await caches.match(e.request));
+      const sig = r => r ? (r.headers.get('etag') || r.headers.get('last-modified') || r.headers.get('content-length')) : null;
+      const refresh = (async () => {
+        const res = await fetch(new Request('/index.html', { cache: 'no-cache' }));
+        if (res.ok) {
+          const changed = !!cached && sig(cached) !== sig(res);
+          await cache.put('/index.html', res.clone());
+          if (changed) {
+            const cl = await self.clients.matchAll({ type: 'window' });
+            cl.forEach(c => c.postMessage({ type: 'pp-html-updated' }));
+          }
+        }
         return res;
-      }).catch(() => caches.match(e.request).then(h => h || caches.match('/index.html')))
-    );
+      })();
+      if (cached) { e.waitUntil(refresh.catch(() => {})); return cached; }
+      return refresh.catch(() => new Response('Offline', { status: 503 }));
+    })());
     return;
   }
 

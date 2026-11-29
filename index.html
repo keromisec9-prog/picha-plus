@@ -19461,5 +19461,20 @@ window._coinSet = function(n){
   }).observe(pm,{attributes:true,attributeFilter:['class']});
 })();
 </script>
+<script id="ppHtmlUpd">
+(function(){
+  if(!('serviceWorker' in navigator)) return;
+  var pend=false;
+  function busy(){
+    var v=document.querySelectorAll('video');
+    for(var i=0;i<v.length;i++) if(!v[i].paused&&!v[i].ended&&(!v[i].muted||(v[i].closest&&v[i].closest('#playerModal')))) return true;
+    var a=document.activeElement;
+    return !!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName));
+  }
+  function go(){ if(pend&&!busy()){ pend=false; location.reload(); } }
+  navigator.serviceWorker.addEventListener('message',function(e){ if(e.data&&e.data.type==='pp-html-updated'){ pend=true; go(); } });
+  setInterval(go,3000);
+})();
+</script>
 </body>
 </html>
