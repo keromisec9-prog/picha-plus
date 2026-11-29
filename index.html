@@ -12548,13 +12548,30 @@ function _fpWatch() {
     return pr;
   };
 }
+function _bnFpCached() {
+  var n = Date.now(), live = function (a) { return (a || []).filter(function (p) { return p && !(p.endsMs && p.endsMs <= n); }); };
+  try {
+    var l = live(window._fpList); if (l.length) return l;
+    var c = JSON.parse(localStorage.getItem('ffFpCache') || 'null');
+    if (c && c.items && c.items.length) { var k = live(c.items); if (k.length) return k; localStorage.removeItem('ffFpCache'); }
+    if (c && c.none && n - c.t < 600000) return [];
+  } catch (e) {}
+  return null;
+}
+function _bnFpStore(d) {
+  try {
+    var it = (d && d.items) || [];
+    if (it.length) { it.forEach(function (p) { if (p && !p.endsMs) p.endsMs = Date.now() + 600000; }); localStorage.setItem('ffFpCache', JSON.stringify({ t: Date.now(), items: it })); }
+    else if (d && d.ok) localStorage.setItem('ffFpCache', JSON.stringify({ t: Date.now(), items: [], none: true }));
+  } catch (e) {}
+  return d;
+}
 function _bnLoadFeatured() {
   _fpWatch();
   var box = document.getElementById('vrFeat');
   if (!box) return;
   var t = _fpTok();
-  fetch(API + '/promoted-profiles', { headers: t ? { 'X-Session-Token': t } : {} })
-    .then(function (r) { return r.json(); })
+  (function () { var _c = _bnFpCached(); return _c ? Promise.resolve({ ok: true, items: _c }) : fetch(API + '/promoted-profiles', { headers: t ? { 'X-Session-Token': t } : {} }).then(function (r) { return r.json(); }).then(_bnFpStore); })()
     .then(function (d) {
       var b = document.getElementById('vrFeat');
       if (!b) return;
@@ -17755,17 +17772,19 @@ window._mpfWatchFull=function(idx){
       "#fyFeed .ff-fp .fp-row{align-items:stretch}#fyFeed .ff-fp .fp-card{height:auto!important;overflow:visible!important}#fyFeed .ff-fp .fp-fb{display:block!important}";
     document.head.appendChild(z);
   }
+  function fpLive(a){ var n = Date.now(); return (a || []).filter(function(p){ return p && !(p.endsMs && p.endsMs <= n); }); }
   function fpPool(){
-    var l = window._fpList; if (l && l.length) return l;
-    if (fpMem && fpMem.length) return fpMem;
-    try { var c = JSON.parse(localStorage.getItem("ffFpCache") || "null"); if (c && c.items && c.items.length && Date.now() - c.t < 600000) { fpMem = c.items; return fpMem; } } catch(e){}
+    // Cached lists are purged as soon as their boosts end (endsMs from the server), never by refetching.
+    var l = fpLive(window._fpList); if (l.length) return l; if (window._fpList && window._fpList.length) window._fpList = [];
+    if (fpMem && fpMem.length) { var m = fpLive(fpMem); if (m.length) return (fpMem = m); fpMem = null; }
+    try { var c = JSON.parse(localStorage.getItem("ffFpCache") || "null"); if (c && c.items && c.items.length) { var k = fpLive(c.items); if (k.length) return (fpMem = k); localStorage.removeItem("ffFpCache"); } } catch(e){}
     return [];
   }
   function fpFetch(){
     if (fpBusy) return;
     var l = window._fpList; if (l && l.length) return;
     var c = null; try { c = JSON.parse(localStorage.getItem("ffFpCache") || "null"); } catch(e){}
-    if (c && c.items && c.items.length && Date.now() - c.t < 120000) return;
+    if (c && c.items && c.items.length && fpLive(c.items).length) return; if (c && c.none && Date.now() - c.t < 600000) return; // cached: no request
     fpBusy = true;
     var go = function(){
       var t = ""; try { t = _fpTok(); } catch(e){}
@@ -17773,9 +17792,9 @@ window._mpfWatchFull=function(idx){
         .then(function(r){ return r.json(); })
         .then(function(d){
           var items = (d && d.items) || [];
-          if (items.length) { fpMem = items; try { localStorage.setItem("ffFpCache", JSON.stringify({ t: Date.now(), items: items })); } catch(e){} }
+          if (items.length) { items.forEach(function (p) { if (p && !p.endsMs) p.endsMs = Date.now() + 600000; }); fpMem = items; try { localStorage.setItem("ffFpCache", JSON.stringify({ t: Date.now(), items: items })); } catch(e){} }
           else if (d && d.ok) { // server says nobody is boosted: drop every copy and any section already drawn
-            fpMem = null; window._fpList = []; try { localStorage.removeItem("ffFpCache"); } catch(e){}
+            fpMem = null; window._fpList = []; try { localStorage.setItem("ffFpCache", JSON.stringify({ t: Date.now(), items: [], none: true })); } catch(e){}
             var _old = document.querySelectorAll("#fyFeed .ff-fp"); for (var _i = 0; _i < _old.length; _i++) if (_old[_i].parentNode) _old[_i].parentNode.removeChild(_old[_i]);
           }
           fpBusy = false;
