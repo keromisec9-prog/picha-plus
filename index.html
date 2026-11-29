@@ -105,7 +105,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     return true;
   }
   reg('payment','#paymentModal.active',fn('_payBack'),function(){return true;});
-  reg('paywall','#paywallModal',fn('closePaywall'));
+  reg('paywall','#paywallModal',fn('closePaywall'),function(e){var c=getComputedStyle(e);return c.display!=='none'&&c.visibility!=='hidden';});
   reg('signin','#signinModal',fn('closeSignin'));
   reg('acct','#accountSettingsModal',fn('closeAccountSettings'));
   reg('african','.african-modal-overlay:not([data-held])',function(e){e.remove();});
