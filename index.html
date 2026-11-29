@@ -8866,17 +8866,9 @@ async function startPayment(plan) {
 
     if (data.redirectUrl) {
       document.getElementById('paymentLoading').style.display = 'none';
-      /* mp_fresh_frame */
-      const _old = document.getElementById('paymentFrame');
-      const frame = document.createElement('iframe');
-      frame.id = 'paymentFrame'; frame.className = _old.className; frame.setAttribute('allow', 'payment *');
-      frame.style.display = 'block';
+      const frame = document.getElementById('paymentFrame');
       frame.src = data.redirectUrl;
-      _old.replaceWith(frame);
-      if (/[?&]dbg=1/.test(location.search)) {
-        showToast('history ' + history.length + ' (opened)', 'gold');
-        frame.addEventListener('load', function () { showToast('history ' + history.length + ' (loaded)', 'gold'); });
-      }
+      frame.style.display = 'block';
       sessionStorage.setItem('pichaplus_order', data.orderTrackingId);
     } else {
       throw new Error(data.error || 'No redirect URL');
@@ -8949,7 +8941,7 @@ function closePayment() {
   if (window._africanHeld) { const h = window._africanHeld; window._africanHeld = null; h.remove(); }
   _payDiscardHeldPaywall();
   document.getElementById('paymentModal').classList.remove('active');
-  { const _f = document.getElementById('paymentFrame'); if (_f) { const _n = document.createElement('iframe'); _n.id = 'paymentFrame'; _n.className = _f.className; _n.setAttribute('allow', 'payment *'); _n.style.display = 'none'; _f.replaceWith(_n); } }
+  document.getElementById('paymentFrame').src = '';
   document.documentElement.style.overflow = '';
   document.body.style.position = '';
   document.body.style.top = '';
