@@ -3350,6 +3350,35 @@ html.pp-cmt-on:not([data-theme="light"]) #ppBody .pp-col small{color:#555!import
 }
 </style>
 <style id="tab-underline-fix">.bn-inner-tab,#ppTabs button,#serTabs button,#ppCr .crtabs button,.ep-season,#serSeasonMenu{border-radius:0!important}</style>
+<style id="recharge-css">
+#rechargeModal{padding:0;align-items:stretch;justify-content:center;background:#0e0e0e}
+#rechargeModal .modal-box{max-width:520px;max-height:none;height:100%;border-radius:0;border:0}
+#rechargeModal .modal-header{justify-content:flex-start;gap:12px;padding:calc(env(safe-area-inset-top,0px) + .9rem) 1rem .9rem}
+#rechargeModal .modal-title{margin:0;flex:1;min-width:0}
+#rechargeModal .modal-body{padding:1rem}
+.rc-bal{display:flex;align-items:center;gap:14px;background:#222;border-radius:14px;padding:16px 18px}
+.rc-bal img{width:44px;height:44px;border-radius:50%;flex:none}
+.rc-bal-l{font-size:.82rem;color:#999}
+.rc-bal-n{font-size:1.9rem;font-weight:800;line-height:1.15;color:#fff}
+.rc-h{font-size:.95rem;font-weight:600;margin:20px 2px 4px}
+.rc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.rc-pack{background:#242424;border:1.5px solid transparent;border-radius:12px;padding:12px 4px 10px;text-align:center;cursor:pointer;color:#fff;font:inherit}
+.rc-pack.sel{border-color:var(--gold);background:rgba(238,179,42,.1)}
+.rc-n{display:flex;align-items:center;justify-content:center;gap:5px;font-weight:700;font-size:1.05rem}
+.rc-n img{width:20px;height:20px;border-radius:50%}
+.rc-b{font-size:.72rem;color:var(--gold);font-weight:600;margin-top:2px}
+.rc-p{font-size:.78rem;color:#999;margin-top:3px}
+.rc-foot{flex:none;padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 14px);border-top:1px solid rgba(255,255,255,.06);background:#181818}
+.rc-note{font-size:.74rem;color:#888;text-align:center;margin-bottom:10px}
+.rc-err{font-size:.8rem;color:#ff6b6b;text-align:center;margin-top:8px;min-height:0}
+.rc-pay{width:100%;border:0;border-radius:999px;background:var(--gold);color:#111;font-weight:800;font-size:1rem;padding:15px;cursor:pointer}
+.rc-pay:disabled{opacity:.6}
+@media(min-width:700px){#rechargeModal{padding:2rem;background:rgba(0,0,0,.85)}#rechargeModal .modal-box{height:auto;max-height:92vh;border-radius:14px}}
+html[data-theme="light"] #rechargeModal .modal-box,html[data-theme="light"] .rc-foot{background:#fff}
+html[data-theme="light"] #rechargeModal :is(.rc-n,.rc-bal-n,.modal-title){color:#111}
+html[data-theme="light"] .rc-bal,html[data-theme="light"] .rc-pack{background:#f2f2f2;color:#111}
+html[data-theme="light"] .rc-pack.sel{background:#fff6dc}
+</style>
 </head>
 <div id="g_id_onload" data-client_id="37619691033-cjjhb99r0d9tojuqtea8knpo8f6ninid.apps.googleusercontent.com" data-callback="handleOneTap" data-auto_prompt="true" data-cancel_on_tap_outside="false"></div>
 <body>
@@ -3738,7 +3767,7 @@ function saveProgress(id, pos, dur, forceSync, title) {
           Watch History
         </div>
         <div style="border-top:1px solid rgba(255,255,255,0.08);margin:0.25rem 0;"></div>
-        <div class="nav-dropdown-item" id="navCoinRow" style="display:none;gap:8px;cursor:default;">
+        <div class="nav-dropdown-item" id="navCoinRow" onclick="openRecharge()" style="display:none;gap:8px;cursor:pointer;">
           <span style="display:flex;align-items:center;gap:8px;"><img src="img/coin-96.webp" alt="" width="20" height="20" style="display:block;border-radius:50%;"><span>Coins</span></span>
           <b id="navCoinBal" style="margin-left:auto;color:var(--gold);font-weight:700;">0</b>
         </div>
@@ -4061,6 +4090,24 @@ function saveProgress(id, pos, dur, forceSync, title) {
 </div>
 
 <!-- ACCOUNT SETTINGS MODAL -->
+<div class="modal-overlay" id="rechargeModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <button class="acct-back" onclick="closeRecharge()" aria-label="Back"><span class="material-symbols-rounded" style="font-size:24px;line-height:1;">arrow_back</span></button>
+      <h3 class="modal-title">Get Coins</h3>
+    </div>
+    <div class="modal-body">
+      <div class="rc-bal"><img src="img/coin-96.webp" alt="" width="44" height="44"><div><div class="rc-bal-l">Coin balance</div><div class="rc-bal-n" id="rcBal">0</div></div></div>
+      <div class="rc-h">Recharge</div>
+      <div class="rc-grid" id="rcGrid"></div>
+    </div>
+    <div class="rc-foot">
+      <div class="rc-note">Payments are processed securely by Pesapal.</div>
+      <button class="rc-pay" id="rcPay" onclick="rechargePay()">Recharge</button>
+      <div class="rc-err" id="rcErr"></div>
+    </div>
+  </div>
+</div>
 <div class="modal-overlay" id="accountSettingsModal">
   <div class="modal-box">
     <div class="modal-header">
@@ -19239,6 +19286,101 @@ window._coinSet = function(n){
     localStorage.setItem('mp_coin_bal', JSON.stringify({ t: t.slice(-8), b: n }));
   } catch (e) {}
 };
+</script>
+<script id="recharge-js">
+(function(){
+  var DEF=[{id:'c1',ugx:1000,coins:50,bonus:0},{id:'c2',ugx:2000,coins:100,bonus:5},{id:'c3',ugx:3000,coins:150,bonus:10},{id:'c4',ugx:5000,coins:250,bonus:25},{id:'c5',ugx:10000,coins:500,bonus:75},{id:'c6',ugx:15000,coins:750,bonus:150},{id:'c7',ugx:20000,coins:1000,bonus:250},{id:'c8',ugx:25000,coins:1250,bonus:375}];
+  var packs=DEF, sel='c1', busy=false, loaded=false;
+  function $(i){return document.getElementById(i);}
+  function base(){return (typeof API!=='undefined'&&API)?API:'https://api.mypicha.uk';}
+  function tok(){try{return localStorage.getItem('pichaplus_session')||'';}catch(e){return '';}}
+  function dev(){try{return typeof getDeviceId==='function'?getDeviceId():'';}catch(e){return '';}}
+  function fmt(n){return Number(n||0).toLocaleString('en-US');}
+  function toast(m){try{if(typeof showToast==='function')showToast(m,'gold');}catch(e){}}
+  function bal(n){var b=$('rcBal');if(b)b.textContent=fmt(n);}
+  function saved(){try{var t=tok(),c=JSON.parse(localStorage.getItem('mp_coin_bal')||'null');return (c&&t&&c.t===t.slice(-8))?c.b:0;}catch(e){return 0;}}
+  function cur(){for(var i=0;i<packs.length;i++){if(packs[i].id===sel)return packs[i];}return packs[0];}
+  function label(){var b=$('rcPay'),p=cur();if(b&&!busy)b.textContent='Recharge \u00b7 UGX '+fmt(p.ugx);}
+  function render(){
+    var g=$('rcGrid');if(!g)return;
+    if(!packs.some(function(p){return p.id===sel;}))sel=packs[0].id;
+    g.innerHTML=packs.map(function(p){
+      var id=String(p.id).replace(/[^a-z0-9]/gi,'');
+      return '<button type="button" class="rc-pack'+(p.id===sel?' sel':'')+'" data-id="'+id+'"><div class="rc-n"><img src="img/coin-96.webp" alt="" width="20" height="20"><span>'+fmt(p.coins)+'</span></div>'+(p.bonus>0?'<div class="rc-b">+'+fmt(p.bonus)+'</div>':'<div class="rc-b">&nbsp;</div>')+'<div class="rc-p">UGX '+fmt(p.ugx)+'</div></button>';
+    }).join('');
+    label();
+  }
+  document.addEventListener('click',function(e){
+    var c=e.target.closest?e.target.closest('#rcGrid .rc-pack'):null;
+    if(!c)return;
+    sel=c.getAttribute('data-id');
+    render();
+  });
+  window.openRecharge=function(){
+    if(!tok())return;
+    try{if(typeof toggleUserMenu==='function')toggleUserMenu(true);}catch(e){}
+    var m=$('rechargeModal');if(!m)return;
+    m.classList.add('active');document.body.style.overflow='hidden';
+    $('rcErr').textContent='';
+    bal(window._coinBal!=null?window._coinBal:saved());
+    render();
+    if(!loaded){
+      loaded=true;
+      fetch(base()+'/coins/packs').then(function(r){return r.json();}).then(function(d){
+        if(d&&d.ok&&d.packs&&d.packs.length){packs=d.packs;render();}
+      }).catch(function(){loaded=false;});
+    }
+    try{if(typeof refreshUser==='function')refreshUser();}catch(e){}
+  };
+  window.closeRecharge=function(){
+    var run=function(){var m=$('rechargeModal');if(m)m.classList.remove('active');document.body.style.overflow='';};
+    if(typeof _blurThenRun==='function')_blurThenRun(run);else run();
+  };
+  window.rechargePay=function(){
+    if(busy)return;
+    var t=tok();if(!t)return;
+    var btn=$('rcPay'),err=$('rcErr');
+    err.textContent='';busy=true;btn.disabled=true;btn.textContent='Opening payment\u2026';
+    fetch(base()+'/coins/checkout',{method:'POST',headers:{'Content-Type':'application/json','X-Session-Token':t,'X-Device-Id':dev()},body:JSON.stringify({packId:sel})})
+      .then(function(r){return r.json().catch(function(){return {};});})
+      .then(function(d){
+        if(d&&d.ok&&d.redirectUrl){location.href=d.redirectUrl;return;}
+        throw new Error((d&&d.error)||'Payment could not be started');
+      })
+      .catch(function(e){err.textContent=(e&&e.message)||'Payment could not be started';busy=false;btn.disabled=false;label();});
+  };
+  window.addEventListener('pageshow',function(){
+    if(!busy)return;
+    busy=false;var b=$('rcPay');if(b){b.disabled=false;}label();
+  });
+  var o=window._coinSet;
+  window._coinSet=function(n){
+    try{if(o)o(n);}catch(e){}
+    if(typeof n==='number'){window._coinBal=n;bal(n);}
+  };
+  if(window.PichaNav&&window.PichaNav.reg){window.PichaNav.reg('recharge','#rechargeModal',function(){window.closeRecharge();});}
+  function ret(){
+    var ref=null;
+    try{ref=new URLSearchParams(location.search).get('coins');}catch(e){}
+    if(!ref||ref.indexOf('PICHACOIN-')!==0)return;
+    try{history.replaceState(history.state,'',location.pathname);}catch(e){}
+    var t=tok();if(!t)return;
+    var n=0;
+    function again(){if(++n<8)setTimeout(poll,3000);else toast('Payment is still processing. Your coins will appear shortly.');}
+    function poll(){
+      fetch(base()+'/coins/verify?ref='+encodeURIComponent(ref),{headers:{'X-Session-Token':t,'X-Device-Id':dev()}})
+        .then(function(r){return r.json();})
+        .then(function(d){
+          if(d&&d.ok&&d.status==='paid'){if(window._coinSet)window._coinSet(Number(d.balance));toast('Coins added to your wallet');return;}
+          if(d&&d.ok&&(d.status==='failed'||d.payment==='Failed'||d.payment==='Invalid')){toast('Payment was not completed');return;}
+          again();
+        })
+        .catch(again);
+    }
+    poll();
+  }
+  setTimeout(ret,1200);
+})();
 </script>
 </body>
 </html>
