@@ -12549,7 +12549,7 @@ function _fpWatch() {
   };
 }
 function _bnFpCached() {
-  var n = Date.now(), live = function (a) { return (a || []).filter(function (p) { return p && !(p.endsMs && p.endsMs <= n); }); };
+  var n = Date.now(), live = function (a) { return (a || []).filter(function (p) { return p && p.endsMs && p.endsMs > n; }); };
   try {
     var l = live(window._fpList); if (l.length) return l;
     var c = JSON.parse(localStorage.getItem('ffFpCache') || 'null');
@@ -12564,6 +12564,7 @@ function _bnFpStore(d) {
     if (it.length) { it.forEach(function (p) { if (p && !p.endsMs) p.endsMs = Date.now() + 600000; }); localStorage.setItem('ffFpCache', JSON.stringify({ t: Date.now(), items: it })); }
     else if (d && d.ok) localStorage.setItem('ffFpCache', JSON.stringify({ t: Date.now(), items: [], none: true }));
   } catch (e) {}
+  try { if (window._fpArm) window._fpArm(); } catch (e) {}
   return d;
 }
 function _bnLoadFeatured() {
@@ -17772,7 +17773,7 @@ window._mpfWatchFull=function(idx){
       "#fyFeed .ff-fp .fp-row{align-items:stretch}#fyFeed .ff-fp .fp-card{height:auto!important;overflow:visible!important}#fyFeed .ff-fp .fp-fb{display:block!important}";
     document.head.appendChild(z);
   }
-  function fpLive(a){ var n = Date.now(); return (a || []).filter(function(p){ return p && !(p.endsMs && p.endsMs <= n); }); }
+  function fpLive(a){ var n = Date.now(); return (a || []).filter(function(p){ return p && p.endsMs && p.endsMs > n; }); }
   function fpPool(){
     // Cached lists are purged as soon as their boosts end (endsMs from the server), never by refetching.
     var l = fpLive(window._fpList); if (l.length) return l; if (window._fpList && window._fpList.length) window._fpList = [];
@@ -17780,6 +17781,36 @@ window._mpfWatchFull=function(idx){
     try { var c = JSON.parse(localStorage.getItem("ffFpCache") || "null"); if (c && c.items && c.items.length) { var k = fpLive(c.items); if (k.length) return (fpMem = k); localStorage.removeItem("ffFpCache"); } } catch(e){}
     return [];
   }
+  /* exact-time purge: the moment the earliest boost ends, drop it from every cache and redraw.
+     Cached profiles without an end time are legacy entries: dropped once, then refetched with end times. */
+  var fpExpTm = 0;
+  function fpArm(){
+    var n = Date.now(), best = 0;
+    function scan(a){ (a || []).forEach(function(p){ if (p && p.endsMs > n && (!best || p.endsMs < best)) best = p.endsMs; }); }
+    scan(window._fpList); scan(fpMem);
+    try { var c = JSON.parse(localStorage.getItem("ffFpCache") || "null"); if (c) scan(c.items); } catch(e){}
+    clearTimeout(fpExpTm);
+    if (best) fpExpTm = setTimeout(fpPurgeNow, Math.min(best - n + 300, 2147000000));
+  }
+  function fpPurgeNow(){
+    var n = Date.now(), dead = false;
+    function sweep(a){ return (a || []).filter(function(p){ if (p && p.endsMs && p.endsMs <= n) { dead = true; return false; } return true; }); }
+    if (window._fpList) window._fpList = sweep(window._fpList);
+    if (fpMem) fpMem = sweep(fpMem);
+    try {
+      var c = JSON.parse(localStorage.getItem("ffFpCache") || "null");
+      if (c && c.items && c.items.length) { var k = sweep(c.items); if (!k.length) localStorage.removeItem("ffFpCache"); else if (k.length !== c.items.length) localStorage.setItem("ffFpCache", JSON.stringify({ t: c.t, items: k })); }
+    } catch(e){}
+    if (dead) {
+      var els = document.querySelectorAll("#fyFeed .ff-fp"), has = fpPool().length;
+      for (var i = 0; i < els.length; i++) { if (!has) { if (els[i].parentNode) els[i].parentNode.removeChild(els[i]); } else fpFill(els[i]); }
+      try { if (document.getElementById("vrFeat") && window._bnLoadFeatured) window._bnLoadFeatured(); } catch(e){}
+    }
+    fpArm();
+  }
+  window._fpArm = fpArm;
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) fpPurgeNow(); });
+  setTimeout(function(){ try { fpPool(); fpArm(); } catch(e){} }, 1500);
   function fpFetch(){
     if (fpBusy) return;
     var l = window._fpList; if (l && l.length) return;
