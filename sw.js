@@ -79,14 +79,18 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // NETWORK-FIRST-NAV: pages always come fresh from the network; cache is only the offline fallback
+  // STALE-WHILE-REVALIDATE-NAV: open instantly from cache, refresh in background (next launch gets the update)
   if (e.request.mode === 'navigate' || url.pathname === '/' || url.pathname === '/index.html') {
-    e.respondWith(
-      fetch(new Request(url.href, { cache: 'no-cache' })).then(res => {
-        if (res.ok) { const clone = res.clone(); caches.open(CACHE_NAME).then(c => c.put(e.request, clone)); }
+    e.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = (await cache.match('/index.html')) || (await cache.match('/')) || (await caches.match(e.request));
+      const refresh = fetch(new Request('/index.html', { cache: 'no-cache' })).then(res => {
+        if (res.ok) cache.put('/index.html', res.clone());
         return res;
-      }).catch(() => caches.match(e.request).then(h => h || caches.match('/index.html')))
-    );
+      });
+      if (cached) { e.waitUntil(refresh.catch(() => {})); return cached; }
+      return refresh.catch(() => new Response('Offline', { status: 503 }));
+    })());
     return;
   }
 
