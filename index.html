@@ -19461,30 +19461,5 @@ window._coinSet = function(n){
   }).observe(pm,{attributes:true,attributeFilter:['class']});
 })();
 </script>
-<script id="ppDbg">
-(function(){
-  if(!('serviceWorker' in navigator)) return;
-  var t0=Date.now(), st={srv:'?',cch:'?',reg:'?',uf:0,cc:0}, wired=false;
-  var d=document.createElement('div');
-  d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:rgba(0,0,0,.88);color:#0f0;font:11px/1.35 monospace;padding:4px 6px calc(env(safe-area-inset-bottom,0px) + 4px);white-space:pre-wrap';
-  d.onclick=function(){d.remove();};
-  (function add(){ if(document.body) document.body.appendChild(d); else setTimeout(add,50); })();
-  navigator.serviceWorker.addEventListener('controllerchange',function(){st.cc++;});
-  function ver(t){var m=/CACHE_NAME = '([^']+)'/.exec(t);return m?m[1].slice(-6):'?';}
-  function playing(){var v=document.querySelectorAll('video');for(var i=0;i<v.length;i++)if(!v[i].paused&&!v[i].ended&&(!v[i].muted||(v[i].closest&&v[i].closest('#playerModal'))))return true;return false;}
-  function net(){fetch('/sw.js',{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){st.srv=ver(t);}).catch(function(){st.srv='err';});}
-  function loc(){
-    caches.keys().then(function(k){var p=k.filter(function(x){return x.indexOf('picha-plus-')===0;});st.cch=p.map(function(x){return x.slice(-6);}).join(',')||'none';}).catch(function(){});
-    navigator.serviceWorker.getRegistration().then(function(r){
-      if(!r){st.reg='none';return;}
-      st.reg=(r.installing?'installing ':'')+(r.waiting?'waiting ':'')+(r.active?'active':'');
-      if(!wired){wired=true;r.addEventListener('updatefound',function(){st.uf++;});}
-    }).catch(function(){});
-  }
-  function draw(){d.textContent='page up '+Math.round((Date.now()-t0)/1000)+'s | server '+st.srv+' | cached '+st.cch+'\nreg '+st.reg+' | updatefound '+st.uf+' | ctlchange '+st.cc+' | hidden '+document.hidden+' | playing '+playing();}
-  net();loc();draw();
-  setInterval(net,10000);setInterval(loc,2000);setInterval(draw,1000);
-})();
-</script>
 </body>
 </html>
