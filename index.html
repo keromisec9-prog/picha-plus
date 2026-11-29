@@ -3742,7 +3742,7 @@ function saveProgress(id, pos, dur, forceSync, title) {
           <span style="display:flex;align-items:center;gap:8px;"><img src="img/coin-96.webp" alt="" width="20" height="20" style="display:block;border-radius:50%;"><span>Coins</span></span>
           <b id="navCoinBal" style="margin-left:auto;color:var(--gold);font-weight:700;">0</b>
         </div>
-        <script>(function(){try{var t=localStorage.getItem('pichaplus_session');if(!t)return;var r=document.getElementById('navCoinRow'),b=document.getElementById('navCoinBal');var c=JSON.parse(localStorage.getItem('mp_coin_bal')||'null');b.textContent=(c&&c.t===t.slice(-8))?Number(c.b).toLocaleString('en-US'):'\u2013';r.style.display='flex';}catch(e){}})();</script>
+        <script>window._coinFmt=function(n){n=Number(n)||0;if(n<1000)return String(Math.floor(n));var u=n<1e6?'K':'M',d=n<1e6?1e3:1e6,v=Math.floor(n/(d/10))/10;return (v%1===0?v.toFixed(0):v.toFixed(1))+u;};</script><script>(function(){try{var t=localStorage.getItem('pichaplus_session');if(!t)return;var r=document.getElementById('navCoinRow'),b=document.getElementById('navCoinBal');var c=JSON.parse(localStorage.getItem('mp_coin_bal')||'null');b.textContent=(c&&c.t===t.slice(-8))?window._coinFmt(c.b):'\u2013';r.style.display='flex';}catch(e){}})();</script>
         <div class="nav-dropdown-item" onclick="showPaywall()" style="justify-content:space-between;">
           <span style="display:flex;align-items:center;gap:0.6rem;">
             <span class="material-symbols-rounded" style="font-size:16px;">card_membership</span>
@@ -19234,7 +19234,7 @@ window._coinSet = function(n){
     var t = localStorage.getItem('pichaplus_session') || '';
     var b = document.getElementById('navCoinBal'), r = document.getElementById('navCoinRow');
     if (!b || !r || !t) return;
-    b.textContent = n.toLocaleString('en-US');
+    b.textContent = window._coinFmt(n);
     r.style.display = 'flex';
     localStorage.setItem('mp_coin_bal', JSON.stringify({ t: t.slice(-8), b: n }));
   } catch (e) {}
