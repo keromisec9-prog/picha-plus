@@ -8061,6 +8061,7 @@ async function refreshUser(rerender = false) {
       const prevAfrican = session.hasAfricanAccess();
       const freshUser = await res.json();
       session.save(session.token, freshUser);
+      if (window._coinSet) window._coinSet(freshUser.coins);
       updateUI();
       const changed = prevSubscribed !== session.isSubscribed() || prevAfrican !== session.hasAfricanAccess();
       if (rerender && changed) loadContent();
@@ -19227,31 +19228,17 @@ window._mpfWatchFull=function(idx){
   }, true);
 })();</script>
 <script id="coin-row-js">
-(function(){
-  var last = 0;
-  function load(){
-    var now = Date.now();
-    if (now - last < 60000) return;
-    var t = '';
-    try { t = localStorage.getItem('pichaplus_session') || ''; } catch (e) {}
-    if (!t) return;
-    last = now;
-    var base = (typeof API !== 'undefined' && API) ? API : 'https://api.mypicha.uk';
-    fetch(base + '/wallet', { headers: { 'X-Session-Token': t } })
-      .then(function(r){ return r.json(); })
-      .then(function(d){
-        if (!d || !d.ok) return;
-        var b = document.getElementById('navCoinBal'), r = document.getElementById('navCoinRow');
-        if (!b || !r) return;
-        b.textContent = Number(d.balance || 0).toLocaleString('en-US');
-        r.style.display = 'flex';
-        try { localStorage.setItem('mp_coin_bal', JSON.stringify({ t: t.slice(-8), b: d.balance || 0 })); } catch (e) {}
-      })
-      .catch(function(){});
-  }
-  setTimeout(load, 2500);
-  document.addEventListener('visibilitychange', function(){ if (!document.hidden) load(); });
-})();
+window._coinSet = function(n){
+  try {
+    if (typeof n !== 'number') return;
+    var t = localStorage.getItem('pichaplus_session') || '';
+    var b = document.getElementById('navCoinBal'), r = document.getElementById('navCoinRow');
+    if (!b || !r || !t) return;
+    b.textContent = n.toLocaleString('en-US');
+    r.style.display = 'flex';
+    localStorage.setItem('mp_coin_bal', JSON.stringify({ t: t.slice(-8), b: n }));
+  } catch (e) {}
+};
 </script>
 </body>
 </html>
