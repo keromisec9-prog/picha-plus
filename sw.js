@@ -1,4 +1,4 @@
-const CACHE_NAME = 'picha-plus-20261130-003408';
+const CACHE_NAME = 'picha-plus-20261130-003718';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -12,7 +12,11 @@ const APP_SHELL = [
 
 self.addEventListener('install', e => {
   e.waitUntil(
-    caches.open(CACHE_NAME).then(c => c.addAll(APP_SHELL.map(function (u) { return new Request(u, { cache: 'reload' }); })))
+    caches.open(CACHE_NAME).then(c => Promise.all(APP_SHELL.map(function (u) {
+      return c.add(new Request(u, { cache: 'reload' })).catch(function (err) {
+        if (u.charAt(0) === '/') throw err; // own files must cache; external fonts/libs are best-effort
+      });
+    })))
   );
   self.skipWaiting();
 });
