@@ -3738,6 +3738,10 @@ function saveProgress(id, pos, dur, forceSync, title) {
           Watch History
         </div>
         <div style="border-top:1px solid rgba(255,255,255,0.08);margin:0.25rem 0;"></div>
+        <div class="nav-dropdown-item" id="navCoinRow" style="display:none;gap:8px;cursor:default;">
+          <span style="display:flex;align-items:center;gap:8px;"><img src="img/coin-96.webp" alt="" width="20" height="20" style="display:block;border-radius:50%;"><span>Coins</span></span>
+          <b id="navCoinBal" style="margin-left:auto;color:var(--gold);font-weight:700;">0</b>
+        </div>
         <div class="nav-dropdown-item" onclick="showPaywall()" style="justify-content:space-between;">
           <span style="display:flex;align-items:center;gap:0.6rem;">
             <span class="material-symbols-rounded" style="font-size:16px;">card_membership</span>
@@ -3751,10 +3755,6 @@ function saveProgress(id, pos, dur, forceSync, title) {
             Account Settings
           </span>
           <span class="material-symbols-rounded" style="font-size:16px;color:var(--gray);">keyboard_arrow_right</span>
-        </div>
-        <div class="nav-dropdown-item" id="navCoinRow" style="display:none;gap:8px;cursor:default;">
-          <span style="display:flex;align-items:center;gap:8px;"><img src="img/coin-96.webp" alt="" width="20" height="20" style="display:block;border-radius:50%;"><span>Coins</span></span>
-          <b id="navCoinBal" style="margin-left:auto;color:var(--gold);font-weight:700;">0</b>
         </div>
         <div class="nav-dropdown-item" onclick="location.href='studio.html'" style="gap:8px;">
           <img src="assets/studio/logo-mp.webp" alt="" style="height:28px;width:auto;display:block;flex:none;margin:-6px 0 -6px -5px;">
