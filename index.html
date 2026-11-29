@@ -19333,7 +19333,7 @@ window._coinSet = function(n){
     try{if(typeof refreshUser==='function')refreshUser();}catch(e){}
   };
   window.closeRecharge=function(){
-    var run=function(){var m=$('rechargeModal');if(m)m.classList.remove('active');document.body.style.overflow='';};
+    var run=function(){try{sessionStorage.removeItem('mp_rc_open');}catch(x){}var m=$('rechargeModal');if(m)m.classList.remove('active');document.body.style.overflow='';};
     if(typeof _blurThenRun==='function')_blurThenRun(run);else run();
   };
   window.rechargePay=function(){
@@ -19344,7 +19344,7 @@ window._coinSet = function(n){
     fetch(base()+'/coins/checkout',{method:'POST',headers:{'Content-Type':'application/json','X-Session-Token':t,'X-Device-Id':dev()},body:JSON.stringify({packId:sel})})
       .then(function(r){return r.json().catch(function(){return {};});})
       .then(function(d){
-        if(d&&d.ok&&d.redirectUrl){location.href=d.redirectUrl;return;}
+        if(d&&d.ok&&d.redirectUrl){try{sessionStorage.setItem('mp_rc_open',String(Date.now()));}catch(x){}location.href=d.redirectUrl;return;}
         throw new Error((d&&d.error)||'Payment could not be started');
       })
       .catch(function(e){err.textContent=(e&&e.message)||'Payment could not be started';busy=false;btn.disabled=false;label();});
@@ -19380,6 +19380,20 @@ window._coinSet = function(n){
     poll();
   }
   setTimeout(ret,1200);
+  window.addEventListener('pageshow',function(e){if(e.persisted){try{sessionStorage.removeItem('mp_rc_open');}catch(x){}}});
+  (function(){
+    try{
+      var v=sessionStorage.getItem('mp_rc_open');
+      if(!v)return;
+      sessionStorage.removeItem('mp_rc_open');
+      if(Date.now()-Number(v)>1800000)return;
+      if(new URLSearchParams(location.search).get('coins'))return;
+      if(!tok())return;
+      var go=function(){if(window.openRecharge)window.openRecharge();};
+      if(document.readyState==='complete')setTimeout(go,0);
+      else window.addEventListener('load',function(){setTimeout(go,300);});
+    }catch(e){}
+  })();
 })();
 </script>
 </body>
