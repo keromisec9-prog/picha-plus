@@ -13967,11 +13967,14 @@ function _mpfNatTick() {
     var inView = r.top > -2 && r.bottom < window.innerHeight + 2 && r.left > -2 && r.right < window.innerWidth + 2;
     var vis = shownNow && inView;
     var cut = null;
-    if (vis) { var cov = _mpfNatCover(c, r); if (cov) vis = false; }
-    if (vis && (window._mpfCmtOpen || window.__giftOpen || _mpfMenuOpen(r))) vis = false;
+    var sh = null; try { var cm = document.getElementById('mpfCmt'); if (window._mpfCmtOpen && cm && cm.getClientRects().length) sh = cm; else { var ps = document.getElementById('ppShareSheet'); if (ps && ps.firstElementChild && ps.getClientRects().length) sh = ps.firstElementChild; } } catch (e) {} /* sheet-clip */
+    if (vis && sh) { var chh = Math.round(sh.getBoundingClientRect().top - r.top); if (chh < 60) vis = false; else if (chh < r.height) cut = [0, 0, Math.round(r.width), chh]; }
+    if (vis && !sh) { var cov = _mpfNatCover(c, r); if (cov) vis = false; }
+    if (vis && ((window._mpfCmtOpen && !sh) || window.__giftOpen || _mpfMenuOpen(r))) vis = false;
     st = { v: vis ? 1 : 0, x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height),
       o: _mpfOv ? 1 : 0, f: c.dataset.full === '1' ? 1 : 0, a: window._mpfAutoScroll !== false ? 1 : 0 };
     if (cut) { st.cx = cut[0]; st.cy = cut[1]; st.cw = cut[2]; st.ch = cut[3]; }
+    if (vis && sh) st.m = 1;
     if (vis) { _mpfNatLast.hold = 0; _mpfNatLast.stObj = st; }
     else if (shownNow && !inView && _mpfNatLast.stObj && _mpfNatLast.stObj.v === 1 && (_mpfNatLast.hold = (_mpfNatLast.hold || 0) + 1) <= 4) {
       st = _mpfNatLast.stObj;
