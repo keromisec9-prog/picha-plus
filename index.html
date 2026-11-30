@@ -19479,7 +19479,7 @@ window._coinSet = function(n){
 <script id="giftSheetJs">
 (function(){
 var G=[["g1","Cheer",5,"\ud83c\udf89"],["g2","Clap",10,"\ud83d\udc4f"],["g3","Popcorn",25,"\ud83c\udf7f"],["g4","Star",50,"\u2b50"],["g5","Crown",100,"\ud83d\udc51"],["g6","Trophy",250,"\ud83c\udfc6"],["g7","Rocket",500,"\ud83d\ude80"],["g8","Diamond",1000,"\ud83d\udc8e"]];
-var sel="g5",busy=false,nonce=null;
+var sel="g5",busy=false,nonce=null,hs=null;
 function $(i){return document.getElementById(i)}
 function tk(){try{return typeof sessionToken!=="undefined"?(sessionToken||""):""}catch(e){return ""}}
 function bal(){var b=window._coinBal;if(b==null){try{var c=JSON.parse(localStorage.getItem("mp_coin_bal")||"null");b=c?c.b:0}catch(e){b=0}}return Number(b)||0}
@@ -19499,11 +19499,11 @@ function open(){
   if(!tid(item()))return;
   var o=$("giftSheet");if(!o)return;
   $("gsErr").textContent="";busy=false;render();
-  o.style.display="flex";
+  o.style.display="flex";hs={s:history.state,h:location.href};
   try{if(typeof refreshUser==="function")refreshUser()}catch(e){}
   setTimeout(render,1200);
 }
-function close(){var o=$("giftSheet");if(o)o.style.display="none"}
+function close(){var o=$("giftSheet");if(o)o.style.display="none";hs=null}
 function after(d){if(d&&d.balance!=null&&window._coinSet)window._coinSet(Number(d.balance))}
 function send(){
   if(busy)return;
@@ -19550,6 +19550,13 @@ if(m){
   new MutationObserver(function(){if(m.classList.contains("active")){ensure();setTimeout(ensure,0);setTimeout(ensure,400)}else close()}).observe(m,{attributes:true,attributeFilter:["class"]});
   setInterval(ensure,1000);ensure();
 }
+window.addEventListener("popstate",function(e){
+  var o=$("giftSheet");
+  if(!o||o.style.display!=="flex"||!hs)return;
+  e.stopImmediatePropagation();
+  var h=hs;close();
+  try{history.pushState(h.s,"",h.h)}catch(x){}
+},true);
 })();
 </script>
 </body>
