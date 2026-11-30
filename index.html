@@ -13440,6 +13440,10 @@ function _mpfSlideHTML(idx) {
           <span class="material-symbols-rounded" style="font-size:26px;">share</span>
           <span style="font-size:0.68rem;font-weight:600;">Share</span>
         </div>
+        <div onclick="_mpfNatAct('gift',${idx})" style="display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;">
+          <span class="material-symbols-rounded" style="font-size:26px;">redeem</span>
+          <span style="font-size:0.68rem;font-weight:600;">Gift</span>
+        </div>
         <div onclick="_mpfSaveToggle(${idx})" style="display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;">
           <span id="mpfSaveIcon_${idx}" style="display:inline-flex;">${_mpfBookmarkSVG(false)}</span>
           <span id="mpfSaveLbl_${idx}" style="font-size:0.68rem;font-weight:600;">Save</span>
@@ -13963,7 +13967,7 @@ function _mpfNatTick() {
     var vis = shownNow && inView;
     var cut = null;
     if (vis) { var cov = _mpfNatCover(c, r); if (cov) vis = false; }
-    if (vis && (window._mpfCmtOpen || _mpfMenuOpen(r))) vis = false;
+    if (vis && (window._mpfCmtOpen || window.__giftOpen || _mpfMenuOpen(r))) vis = false;
     st = { v: vis ? 1 : 0, x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height),
       o: _mpfOv ? 1 : 0, f: c.dataset.full === '1' ? 1 : 0, a: window._mpfAutoScroll !== false ? 1 : 0 };
     if (cut) { st.cx = cut[0]; st.cy = cut[1]; st.cw = cut[2]; st.ch = cut[3]; }
@@ -14027,6 +14031,7 @@ window._mpfNatAct = function (a, i) {
     else if (a === 'profile') { var cr0 = _mpfNatCreator(i); if (cr0 && cr0.u && typeof window.openCreatorPage === 'function') window.openCreatorPage(cr0.u); }
     else if (a === 'comments') { if (typeof window._mpfOpenCommentsSheet === 'function') window._mpfOpenCommentsSheet(i); }
     else if (a === 'full') _mpfToggleFull();
+    else if (a === 'gift') { var g0 = window._mpfGiftId && window._mpfGiftId(i); if (g0) window.openGiftSheet(g0); else showToast('Gifts are for creator titles', 'gold'); }
     else if (a === 'watch') {
       if (!_mpfSlideMeta[i] && _mpfList[i]) _mpfSlideMeta[i] = { item: _mpfList[i] };
       var cb = document.getElementById('mpfCta_' + i); if (cb) cb.dataset.armed = '1';
@@ -19479,7 +19484,7 @@ window._coinSet = function(n){
 <script id="giftSheetJs">
 (function(){
 var G=[["g1","Cheer",5,"\ud83c\udf89"],["g2","Clap",10,"\ud83d\udc4f"],["g3","Popcorn",25,"\ud83c\udf7f"],["g4","Star",50,"\u2b50"],["g5","Crown",100,"\ud83d\udc51"],["g6","Trophy",250,"\ud83c\udfc6"],["g7","Rocket",500,"\ud83d\ude80"],["g8","Diamond",1000,"\ud83d\udc8e"]];
-var sel="g5",busy=false,nonce=null,hs=null;
+var sel="g5",busy=false,nonce=null,hs=null,forced=null;
 function $(i){return document.getElementById(i)}
 function tk(){try{return typeof sessionToken!=="undefined"?(sessionToken||""):""}catch(e){return ""}}
 function bal(){var b=window._coinBal;if(b==null){try{var c=JSON.parse(localStorage.getItem("mp_coin_bal")||"null");b=c?c.b:0}catch(e){b=0}}return Number(b)||0}
@@ -19495,19 +19500,20 @@ function render(){
   var s=$("gsSend"),c=cur();
   if(s&&!busy){s.textContent=bal()<c[2]?"Get coins":"Send "+c[1]+" \u00b7 "+fmt(c[2]);}
 }
-function open(){
-  if(!tid(item()))return;
+function open(f){
+  forced=(typeof f==="string")?f:null;
+  if(!gid())return;
   var o=$("giftSheet");if(!o)return;
   $("gsErr").textContent="";busy=false;render();
-  o.style.display="flex";hs={s:history.state,h:location.href};
+  o.style.display="flex";hs={s:history.state,h:location.href};window.__giftOpen=true;
   try{if(typeof refreshUser==="function")refreshUser()}catch(e){}
   setTimeout(render,1200);
 }
-function close(){var o=$("giftSheet");if(o)o.style.display="none";hs=null}
+function close(){var o=$("giftSheet");if(o)o.style.display="none";hs=null;forced=null;window.__giftOpen=false}
 function after(d){if(d&&d.balance!=null&&window._coinSet)window._coinSet(Number(d.balance))}
 function send(){
   if(busy)return;
-  var c=cur(),t=tk(),id=tid(item());
+  var c=cur(),t=tk(),id=gid();
   if(!t||!id)return;
   if(bal()<c[2]){close();if(window.openRecharge){window.openRecharge();setTimeout(function(){var r=$("rechargeModal");if(r)r.style.zIndex="100020"},0)}return}
   if(!nonce)nonce="n"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
@@ -19522,6 +19528,9 @@ function send(){
   })
   .catch(function(){busy=false;s.disabled=false;$("gsErr").textContent="No connection. Tap send again, you won't be charged twice.";render()});
 }
+function gid(){return forced||tid(item())}
+window.openGiftSheet=function(f){if(!tk()){toast("Sign in to send gifts");return}open(f)};
+window._mpfGiftId=function(i){try{var it=_mpfList[i];if(!it)return null;var a=[it.id,it.tmdbId,it._titleKey];for(var k=0;k<a.length;k++){var m=/studiot_(\d+)/.exec(String(a[k]||""));if(m)return m[1]}}catch(e){}return null};
 function ensure(){
   var m=$("infoModal");if(!m||!m.classList.contains("active"))return;
   var b=$("giftBtn");
