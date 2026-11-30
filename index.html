@@ -19488,7 +19488,9 @@ var G=[["g1","Cheer",5,"\ud83c\udf89"],["g2","Clap",10,"\ud83d\udc4f"],["g3","Po
 var GP="M20 6h-2.18c.11-.31.18-.65.18-1 0-1.66-1.34-3-3-3-1.05 0-1.96.54-2.5 1.35l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.83 8.62 12 11 8.76l1-1.36 1 1.36L15.38 12 17 10.83 14.92 8 20 8v6z";
 var sel="g5",busy=false,nonce=null,hs=null,forced=null;
 function $(i){return document.getElementById(i)}
-function tk(){try{return typeof sessionToken!=="undefined"?(sessionToken||""):""}catch(e){return ""}}
+function tk(){var t="";try{if(typeof sessionToken!=="undefined")t=sessionToken||""}catch(e){}
+if(!t){try{if(typeof session!=="undefined"&&session){t=(typeof session.getToken==="function"?session.getToken():"")||session.token||""}}catch(e){}}
+return t||""}
 function bal(){var b=window._coinBal;if(b==null){try{var c=JSON.parse(localStorage.getItem("mp_coin_bal")||"null");b=c?c.b:0}catch(e){b=0}}return Number(b)||0}
 function fmt(n){return Number(n).toLocaleString("en-US")}
 function tid(it){if(!it)return null;var m=/^studiot_(\d+)/.exec(String(it.id))||/^studiot_(\d+)/.exec(String(it.tmdbId||""));return m?m[1]:null}
@@ -19546,11 +19548,49 @@ window._mpfGiftTarget=function(i){
   return {__g:1,none:1};
 };
 window.__giftBack=function(){
+  try{if(window.__natGiftHs&&window.PichaShorts&&PichaShorts.giftIsOpen&&PichaShorts.giftIsOpen()){var n=window.__natGiftHs;window.__natGiftHs=null;PichaShorts.giftClose();try{History.prototype.pushState.call(history,n.s,"",n.h)}catch(x){try{history.pushState(n.s,"",n.h)}catch(y){}}return true}}catch(e){}
   var o=$("giftSheet");
   if(!o||o.style.display!=="flex"||!hs)return false;
   var h=hs;close();
   try{History.prototype.pushState.call(history,h.s,"",h.h)}catch(x){try{history.pushState(h.s,"",h.h)}catch(y){}}
   return true;
+};
+function natPost(o){try{PichaShorts.giftState(JSON.stringify(o))}catch(e){}}
+function natRes(o){try{PichaShorts.giftResult(JSON.stringify(o))}catch(e){}}
+var nGift={};
+window._mpfNatGiftOpen=function(i){
+  window.__natGiftHs={s:history.state,h:location.href};
+  var tg=window._mpfGiftTarget(i);
+  if(!tk()){natPost({bal:-1,msg:"Sign in to send gifts"});return}
+  if(tg.none){natPost({bal:bal(),msg:"This short has no creator to gift."});return}
+  natPost({bal:bal()});
+  try{if(typeof refreshUser==="function")refreshUser()}catch(e){}
+  setTimeout(function(){natPost({bal:bal()})},1200);
+};
+window._mpfNatGiftBuy=function(){
+  window.__natGiftHs=null;
+  if(!window.openRecharge)return;
+  window.openRecharge();
+  setTimeout(function(){var r=$("rechargeModal");if(r)r.style.zIndex="100020"},0);
+  window.__giftOpen=true;
+  var iv=setInterval(function(){var r=$("rechargeModal");if(!r||!r.classList.contains("active")){clearInterval(iv);window.__giftOpen=false}},500);
+};
+window._mpfNatGiftSend=function(i,gid){
+  var t=tk(),tg=window._mpfGiftTarget(i),c=G.filter(function(g){return g[0]===gid})[0];
+  if(!t){natRes({ok:false,msg:"Sign in to send gifts"});return}
+  if(!c||tg.none){natRes({ok:false,msg:"This short has no creator to gift."});return}
+  if(bal()<c[2]){natRes({ok:false,msg:"Not enough coins"});return}
+  var key=i+":"+gid;
+  if(!nGift[key])nGift[key]="n"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+  var dev="";try{dev=getDeviceId()}catch(e){}
+  var body={giftId:gid,nonce:nGift[key]};if(tg.titleId)body.titleId=tg.titleId;else body.creator=tg.creator;
+  fetch(API+"/gifts/send",{method:"POST",headers:{"Content-Type":"application/json","X-Session-Token":t,"X-Device-Id":dev},body:JSON.stringify(body)})
+  .then(function(r){return r.json().catch(function(){return {}})})
+  .then(function(d){
+    if(d&&(d.ok||d.error==="Gift already sent")){after(d);delete nGift[key];natRes({ok:true,msg:c[1]+" sent \u2764",bal:bal()});return}
+    natRes({ok:false,msg:(d&&d.error)||"Could not send the gift, try again"});
+  })
+  .catch(function(){natRes({ok:false,msg:"No connection. Tap send again, you won't be charged twice."})});
 };
 function ensure(){
   var m=$("infoModal");if(!m||!m.classList.contains("active"))return;
