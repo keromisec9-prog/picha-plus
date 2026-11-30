@@ -19476,5 +19476,81 @@ window._coinSet = function(n){
   setInterval(go,3000);
 })();
 </script>
+<script id="giftSheetJs">
+(function(){
+var G=[["g1","Cheer",5,"\ud83c\udf89"],["g2","Clap",10,"\ud83d\udc4f"],["g3","Popcorn",25,"\ud83c\udf7f"],["g4","Star",50,"\u2b50"],["g5","Crown",100,"\ud83d\udc51"],["g6","Trophy",250,"\ud83c\udfc6"],["g7","Rocket",500,"\ud83d\ude80"],["g8","Diamond",1000,"\ud83d\udc8e"]];
+var sel="g5",busy=false,nonce=null;
+function $(i){return document.getElementById(i)}
+function tk(){try{return typeof sessionToken!=="undefined"?(sessionToken||""):""}catch(e){return ""}}
+function bal(){var b=window._coinBal;if(b==null){try{var c=JSON.parse(localStorage.getItem("mp_coin_bal")||"null");b=c?c.b:0}catch(e){b=0}}return Number(b)||0}
+function fmt(n){return Number(n).toLocaleString("en-US")}
+function tid(it){if(!it)return null;var m=/^studiot_(\d+)/.exec(String(it.id))||/^studiot_(\d+)/.exec(String(it.tmdbId||""));return m?m[1]:null}
+function item(){try{return currentInfoItem}catch(e){return null}}
+function cur(){return G.filter(function(g){return g[0]===sel})[0]}
+function toast(m){try{if(typeof showToast==="function")showToast(m,"gold")}catch(e){}}
+function render(){
+  var g=$("gsGrid");if(!g)return;
+  g.innerHTML=G.map(function(x){return '<button type="button" data-g="'+x[0]+'" style="background:'+(x[0]===sel?"#2a2412":"#1a1a1a")+';border:1.5px solid '+(x[0]===sel?"#f5c518":"#333")+';color:#fff;border-radius:12px;padding:.55rem .2rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px"><span style="font-size:26px;line-height:1.2">'+x[3]+'</span><span style="font-size:11px">'+x[1]+'</span><span style="font-size:11px;color:#f5c518">'+fmt(x[2])+'</span></button>'}).join("");
+  var b=$("gsBal");if(b)b.textContent=fmt(bal());
+  var s=$("gsSend"),c=cur();
+  if(s&&!busy){s.textContent=bal()<c[2]?"Get coins":"Send "+c[1]+" \u00b7 "+fmt(c[2]);}
+}
+function open(){
+  if(!tid(item()))return;
+  var o=$("giftSheet");if(!o)return;
+  $("gsErr").textContent="";busy=false;render();
+  o.style.display="flex";
+  try{if(typeof refreshUser==="function")refreshUser()}catch(e){}
+  setTimeout(render,1200);
+}
+function close(){var o=$("giftSheet");if(o)o.style.display="none"}
+function after(d){if(d&&d.balance!=null&&window._coinSet)window._coinSet(Number(d.balance))}
+function send(){
+  if(busy)return;
+  var c=cur(),t=tk(),id=tid(item());
+  if(!t||!id)return;
+  if(bal()<c[2]){close();if(window.openRecharge){window.openRecharge();setTimeout(function(){var r=$("rechargeModal");if(r)r.style.zIndex="100020"},0)}return}
+  if(!nonce)nonce="n"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+  busy=true;var s=$("gsSend");s.disabled=true;s.textContent="Sending\u2026";$("gsErr").textContent="";
+  var dev="";try{dev=getDeviceId()}catch(e){}
+  fetch(API+"/gifts/send",{method:"POST",headers:{"Content-Type":"application/json","X-Session-Token":t,"X-Device-Id":dev},body:JSON.stringify({giftId:c[0],nonce:nonce,titleId:id})})
+  .then(function(r){return r.json().catch(function(){return {}})})
+  .then(function(d){
+    busy=false;s.disabled=false;
+    if(d&&(d.ok||d.error==="Gift already sent")){after(d);nonce=null;close();toast(c[1]+" sent \u2764");try{if(d.error&&typeof refreshUser==="function")refreshUser()}catch(e){}return}
+    $("gsErr").textContent=(d&&d.error)||"Could not send the gift, try again";render();
+  })
+  .catch(function(){busy=false;s.disabled=false;$("gsErr").textContent="No connection. Tap send again, you won't be charged twice.";render()});
+}
+function ensure(){
+  var m=$("infoModal");if(!m||!m.classList.contains("active"))return;
+  var b=$("giftBtn");
+  if(!b){
+    var sh=m.querySelector('button[title="Share"]');if(!sh)return;
+    b=document.createElement("button");b.id="giftBtn";b.type="button";b.className="info-add-btn";b.title="Gift";
+    b.innerHTML='<span class="material-symbols-rounded" style="font-size:16px;line-height:1;">redeem</span>';
+    b.addEventListener("click",open);
+    sh.parentNode.insertBefore(b,sh.nextSibling);
+  }
+  b.style.display=(tid(item())&&tk())?"":"none";
+}
+var ov=document.createElement("div");
+ov.id="giftSheet";
+ov.style.cssText="display:none;position:fixed;inset:0;z-index:100010;background:rgba(0,0,0,.6);align-items:flex-end;justify-content:center";
+ov.innerHTML='<div style="background:#111;border-radius:18px 18px 0 0;width:100%;max-width:520px;padding:1rem 1rem calc(1rem + env(safe-area-inset-bottom,0px));color:#fff"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem"><b style="font-size:16px">Send a gift</b><span style="display:flex;align-items:center;gap:6px;font-size:14px"><img src="img/coin-96.webp" alt="" width="18" height="18"><span id="gsBal">0</span></span><button type="button" id="gsX" style="background:none;border:none;color:#aaa;font-size:22px;cursor:pointer;line-height:1">\u00d7</button></div><div id="gsGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem"></div><div id="gsErr" style="color:#ff6b6b;font-size:12px;min-height:16px;margin:.6rem 0 .3rem"></div><button type="button" id="gsSend" style="width:100%;background:#f5c518;color:#000;border:none;border-radius:10px;padding:.8rem;font-weight:700;font-size:15px;cursor:pointer">Send</button></div>';
+document.body.appendChild(ov);
+ov.addEventListener("click",function(e){
+  if(e.target===ov||e.target.id==="gsX"){close();return}
+  var b=e.target.closest?e.target.closest("[data-g]"):null;
+  if(b){sel=b.getAttribute("data-g");nonce=null;$("gsErr").textContent="";render();return}
+  if(e.target.id==="gsSend")send();
+});
+var m=$("infoModal");
+if(m){
+  new MutationObserver(function(){if(m.classList.contains("active")){ensure();setTimeout(ensure,0);setTimeout(ensure,400)}else close()}).observe(m,{attributes:true,attributeFilter:["class"]});
+  setInterval(ensure,1000);ensure();
+}
+})();
+</script>
 </body>
 </html>
