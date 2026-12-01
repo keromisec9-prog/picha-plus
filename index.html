@@ -13972,7 +13972,7 @@ function _mpfNatTick() {
     if (vis && !sh) { var cov = _mpfNatCover(c, r); if (cov) vis = false; }
     if (vis && ((window._mpfCmtOpen && !sh) || window.__giftOpen || _mpfMenuOpen(r))) vis = false;
     st = { v: vis ? 1 : 0, x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height),
-      o: _mpfOv ? 1 : 0, f: c.dataset.full === '1' ? 1 : 0, a: window._mpfAutoScroll !== false ? 1 : 0 };
+      o: _mpfOv ? 1 : 0, f: c.dataset.full === '1' ? 1 : 0, a: (window._mpfAutoScroll !== false && !(window._mpfHold && window._mpfHold())) ? 1 : 0 };
     if (cut) { st.cx = cut[0]; st.cy = cut[1]; st.cw = cut[2]; st.ch = cut[3]; }
     if (vis && sh) st.m = 1;
     if (vis) { _mpfNatLast.hold = 0; _mpfNatLast.stObj = st; }
@@ -14300,7 +14300,7 @@ async function _mpfMountSlide(idx, autoplay) {
         }
 
         if (elapsed >= MPF_CLIP_SECS) {
-          if (window._mpfAutoScroll !== false && idx + 1 < _mpfList.length) {
+          if (window._mpfAutoScroll !== false && !(window._mpfHold && window._mpfHold()) && idx + 1 < _mpfList.length) {
             _mpfGoTo(idx + 1, 0);
           } else {
             video.currentTime = start;
@@ -19627,5 +19627,15 @@ if(m){
 }
 })();
 </script>
+<script id="mpf-hold">(function(){
+function on(id){var e=document.getElementById(id);return !!(e&&e.classList.contains('on'))}
+window._mpfHold=function(){try{
+  if(on('mpfCmt'))return true;
+  var g=document.getElementById('giftSheet');if(g&&g.style.display&&g.style.display!=='none')return true;
+  if(document.getElementById('ppShareSheet'))return true;
+}catch(e){}return false};
+var last=false;
+setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTick()}catch(e){}}},250);
+})();</script>
 </body>
 </html>
