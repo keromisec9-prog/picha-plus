@@ -3318,6 +3318,19 @@ window.__ppShareClose=function(){try{
 })();</script>
 <script id="stlogo">(function(){
 var last=0;
+function stLogoToast(){
+  try{
+    var o=document.getElementById('stExitT');if(o)o.remove();
+    var d=document.createElement('div');d.id='stExitT';
+    d.style.cssText='position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:10px;background:rgba(38,38,38,.97);color:#fff;font-family:inherit;font-size:15px;font-weight:500;line-height:1.2;padding:10px 16px;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.55);white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none';
+    var l=document.querySelector('link[rel~="apple-touch-icon"],link[rel~="icon"]');
+    if(l&&l.href){var im=document.createElement('img');im.src=l.href;im.style.cssText='width:22px;height:22px;border-radius:5px;object-fit:cover';d.appendChild(im)}
+    var t=document.createElement('span');t.textContent='Tap again to exit Studio';d.appendChild(t);
+    document.body.appendChild(d);
+    requestAnimationFrame(function(){d.style.opacity='1'});
+    setTimeout(function(){d.style.opacity='0';setTimeout(function(){d.remove()},250)},1800);
+  }catch(e){}
+}
 var SEL='[class*="logo" i],[id*="logo" i],[class*="brand" i],[id*="brand" i],img[alt*="studio" i],img[alt*="logo" i]';
 document.addEventListener('click',function(e){
   var t=e.target.closest&&e.target.closest(SEL);
@@ -3329,7 +3342,7 @@ document.addEventListener('click',function(e){
     last=0;
     var up=document.getElementById('stUp');
     if(!up&&history.length>1){history.back()}else{location.replace('index.html')}
-  }else{last=n;try{toast('Tap again to exit Studio')}catch(x){}}
+  }else{last=n;stLogoToast()}
 },true);
 })();</script>
 </body>
