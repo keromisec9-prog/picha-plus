@@ -13969,12 +13969,17 @@ function _mpfNatTick() {
     var cut = null;
     var sh = null; try { var cm = document.getElementById('mpfCmt'); if (window._mpfCmtOpen && cm && cm.getClientRects().length) sh = cm; else { var ps = document.getElementById('ppShareSheet'); if (ps && ps.firstElementChild && ps.getClientRects().length) sh = ps.firstElementChild; } } catch (e) {} /* sheet-clip */
     if (vis && sh) { var chh = Math.round(sh.getBoundingClientRect().top - r.top); if (chh < 60) vis = false; else if (chh < r.height) cut = [0, 0, Math.round(r.width), chh]; }
-    if (vis && !sh) { var cov = _mpfNatCover(c, r); if (cov) vis = false; }
-    if (vis && ((window._mpfCmtOpen && !sh) || window.__giftOpen || _mpfMenuOpen(r))) vis = false;
+    var pre = false;
+    if (vis && !sh && window._mpfCmtOpen && Date.now() - (window._mpfCmtOpenAt || 0) < 400) {
+      var ph = Math.round(window.innerHeight * 0.28 - r.top);
+      if (ph < 60) vis = false; else { if (ph < r.height) cut = [0, 0, Math.round(r.width), ph]; pre = true; }
+    }
+    if (vis && !sh && !pre) { var cov = _mpfNatCover(c, r); if (cov) vis = false; }
+    if (vis && ((window._mpfCmtOpen && !sh && !pre) || window.__giftOpen || _mpfMenuOpen(r))) vis = false;
     st = { v: vis ? 1 : 0, x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height),
       o: _mpfOv ? 1 : 0, f: c.dataset.full === '1' ? 1 : 0, a: (window._mpfAutoScroll !== false && !(window._mpfHold && window._mpfHold())) ? 1 : 0 };
     if (cut) { st.cx = cut[0]; st.cy = cut[1]; st.cw = cut[2]; st.ch = cut[3]; }
-    if (vis && sh) st.m = 1;
+    if (vis && (sh || pre)) st.m = 1;
     if (vis) { _mpfNatLast.hold = 0; _mpfNatLast.stObj = st; }
     else if (shownNow && !inView && _mpfNatLast.stObj && _mpfNatLast.stObj.v === 1 && (_mpfNatLast.hold = (_mpfNatLast.hold || 0) + 1) <= 4) {
       st = _mpfNatLast.stObj;
@@ -18628,7 +18633,7 @@ window._mpfWatchFull=function(idx){
     loadedKey = ""; key = k; items = []; total = 0; more = false; reps = {}; opened = {}; reply = null; edit = null; delId = null;
     $("mcInput").value = "";
     renderQ();
-    window._mpfCmtOpen = true; tick();
+    window._mpfCmtOpenAt = Date.now(); window._mpfCmtOpen = true; tick();
     $("mpfCmtBack").classList.add("on"); $("mpfCmt").classList.add("on");
     bar(); load(false);
   };
