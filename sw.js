@@ -84,7 +84,8 @@ self.addEventListener('fetch', e => {
   }
 
   // SWR-NAV: open instantly from cache, refresh in background, tell pages when the HTML changed
-  if (e.request.mode === 'navigate' || url.pathname === '/' || url.pathname === '/index.html') {
+  const otherPage = /\.html$/.test(url.pathname) && url.pathname !== '/index.html';
+  if (!otherPage && (e.request.mode === 'navigate' || url.pathname === '/' || url.pathname === '/index.html')) {
     e.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       const cached = (await cache.match('/index.html')) || (await cache.match('/')) || (await caches.match(e.request));
