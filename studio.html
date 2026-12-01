@@ -3316,5 +3316,21 @@ window.__ppShareClose=function(){try{
   return false;
 }catch(e){return false}};
 })();</script>
+<script id="stlogo">(function(){
+var last=0;
+var SEL='[class*="logo" i],[id*="logo" i],[class*="brand" i],[id*="brand" i],img[alt*="studio" i],img[alt*="logo" i]';
+document.addEventListener('click',function(e){
+  var t=e.target.closest&&e.target.closest(SEL);
+  if(!t||t.closest('#bnav')||t.closest('.view.on form'))return;
+  var r=t.getBoundingClientRect();
+  if(r.top>140)return;
+  var n=Date.now();
+  if(n-last<400){
+    last=0;
+    var up=document.getElementById('stUp');
+    if(!up&&history.length>1){history.back()}else{location.replace('index.html')}
+  }else{last=n}
+},true);
+})();</script>
 </body>
 </html>
