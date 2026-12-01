@@ -3325,11 +3325,11 @@ document.addEventListener('click',function(e){
   var r=t.getBoundingClientRect();
   if(r.top>140)return;
   var n=Date.now();
-  if(n-last<400){
+  if(n-last<2000){
     last=0;
     var up=document.getElementById('stUp');
     if(!up&&history.length>1){history.back()}else{location.replace('index.html')}
-  }else{last=n}
+  }else{last=n;try{toast('Tap again to exit Studio')}catch(x){}}
 },true);
 })();</script>
 </body>
