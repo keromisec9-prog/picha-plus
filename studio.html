@@ -1,6 +1,35 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script>try{PichaShorts.state('{"v":0}')}catch(e){}</script>
+<head><script id="ppdbg">(function(){try{
+var K='ppdbg',L=[];try{L=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){}
+function log(m){try{L.push(new Date().toISOString().slice(11,23)+' '+m);if(L.length>80)L=L.slice(-80);localStorage.setItem(K,JSON.stringify(L));if(P&&P.style.display!=='none')draw()}catch(e){}}
+var P=null,PRE=null;
+function draw(){PRE.textContent=L.join('\n');PRE.scrollTop=PRE.scrollHeight}
+var pg=location.pathname.split('/').pop()||'/';
+var nt=(performance.getEntriesByType('navigation')[0]||{}).type;
+log('LOAD '+pg+location.search+' nav='+nt+' ref='+(document.referrer||'-').replace(location.origin,'')+' sw='+(navigator.serviceWorker&&navigator.serviceWorker.controller?'yes':'no'));
+if(window.navigation)navigation.addEventListener('navigate',function(e){log('NAVIGATE '+e.navigationType+' -> '+e.destination.url.replace(location.origin,'')+' | '+String(new Error().stack).split('\n').slice(2,5).map(function(x){return x.trim().replace(location.origin,'')}).join(' < '))});
+addEventListener('pagehide',function(){log('PAGEHIDE '+pg)});
+addEventListener('error',function(e){log('ERR '+e.message+' @'+String(e.filename||'').split('/').pop()+':'+e.lineno)});
+addEventListener('unhandledrejection',function(e){log('REJ '+(e.reason&&e.reason.message||e.reason))});
+if(navigator.serviceWorker){navigator.serviceWorker.addEventListener('message',function(e){log('SWMSG '+JSON.stringify(e.data).slice(0,80))});navigator.serviceWorker.addEventListener('controllerchange',function(){log('SW controllerchange')})}
+['pushState','replaceState'].forEach(function(f){var o=history[f];history[f]=function(){log('HIST '+f+' '+String(arguments[2]||'').replace(location.origin,''));return o.apply(this,arguments)}});
+function ui(){
+var b=document.createElement('div');b.textContent='LOG';
+b.style.cssText='position:fixed;left:6px;bottom:70px;z-index:2147483647;background:#f0b429;color:#000;font:700 11px sans-serif;padding:6px 9px;border-radius:6px;opacity:.85';
+P=document.createElement('div');
+P.style.cssText='display:none;position:fixed;left:0;right:0;bottom:0;height:60%;z-index:2147483647;background:#000;color:#0f0;font:10px monospace;padding:6px;box-sizing:border-box';
+var bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px;margin-bottom:6px';
+function btn(t,fn){var x=document.createElement('span');x.textContent=t;x.style.cssText='background:#333;color:#fff;padding:6px 10px;border-radius:6px;font:12px sans-serif';x.onclick=fn;bar.appendChild(x)}
+PRE=document.createElement('pre');PRE.style.cssText='margin:0;height:calc(100% - 34px);overflow:auto;white-space:pre-wrap;word-break:break-all';
+btn('Copy',function(){try{navigator.clipboard.writeText(L.join('\n'))}catch(e){}});
+btn('Clear',function(){L=[];localStorage.setItem(K,'[]');draw()});
+btn('Close',function(){P.style.display='none'});
+P.appendChild(bar);P.appendChild(PRE);
+b.onclick=function(){P.style.display='block';draw()};
+document.body.appendChild(b);document.body.appendChild(P)}
+if(document.body)ui();else document.addEventListener('DOMContentLoaded',ui);
+}catch(e){}})();</script><script>try{PichaShorts.state('{"v":0}')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0a">
