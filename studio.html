@@ -29,6 +29,12 @@ P.appendChild(bar);P.appendChild(PRE);
 b.onclick=function(){P.style.display='block';draw()};
 document.body.appendChild(b);document.body.appendChild(P)}
 if(document.body)ui();else document.addEventListener('DOMContentLoaded',ui);
+}catch(e){}})();</script><script id="ppdbg2">(function(){try{
+var K='ppdbg';function log(m){try{var L=JSON.parse(localStorage.getItem(K)||'[]');L.push(new Date().toISOString().slice(11,23)+' '+m);if(L.length>80)L=L.slice(-80);localStorage.setItem(K,JSON.stringify(L))}catch(e){}}
+var of=window.fetch;if(of)window.fetch=function(a,o){var u=String(a&&a.url||a).replace(location.origin,'').slice(0,70),t=Date.now();return of.apply(this,arguments).then(function(r){log('FETCH '+r.status+' '+u+' '+(Date.now()-t)+'ms');return r},function(e){log('FETCHFAIL '+u+' '+(e&&e.message));throw e})};
+function snap(t){var b=document.body,v=0,n=b?b.querySelectorAll('*').length:0;try{[].forEach.call(b.children,function(c){var r=c.getBoundingClientRect(),cs=getComputedStyle(c);if(r.height>50&&cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0')v++})}catch(e){}
+log('SNAP '+t+'s els='+n+' visibleTop='+v+' textLen='+(b?b.innerText.length:0)+' first="'+(b?b.innerText.trim().slice(0,40).replace(/\n/g,' '):'')+'"')}
+setTimeout(function(){snap(3)},3000);setTimeout(function(){snap(8)},8000);
 }catch(e){}})();</script><script>try{PichaShorts.state('{"v":0}')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
