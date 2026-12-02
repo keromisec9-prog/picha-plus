@@ -18629,6 +18629,7 @@ window._mpfWatchFull=function(idx){
     if (!it) return;
     var k = String(it.catalogKey || it.catalog_key || it.id || it.tmdbId || "");
     if (!k) return;
+    try { if (window._mpfNativeOn && window.PichaShorts && typeof PichaShorts.cmt === 'function') { PichaShorts.cmt(k, tok() || '', API_, JSON.stringify(Array.isArray(EMO) ? EMO : String(EMO).split(' '))); return; } } catch (e) {}
     build();
     loadedKey = ""; key = k; items = []; total = 0; more = false; reps = {}; opened = {}; reply = null; edit = null; delId = null;
     $("mcInput").value = "";
