@@ -14764,6 +14764,7 @@ function _openShareSheet(url, title, opts) {
   wrap.id = 'ppShareSheet';
   wrap.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,0.55);display:flex;align-items:flex-end;';
   wrap.style.setProperty('z-index', String(_ppTopZ('ppShareSheet')), 'important');
+  (function(w){var fix=function(){try{if(!w.isConnected)return;var els=document.elementsFromPoint(innerWidth/2,innerHeight/2);var top=els[0];if(!top||w.contains(top)||top===document.body||top===document.documentElement)return;var b=top;while(b.parentElement&&b.parentElement!==document.body)b=b.parentElement;var z=parseInt(getComputedStyle(b).zIndex,10);var cur=parseInt(w.style.zIndex,10)||0;w.style.setProperty('z-index',String(Math.min(Math.max(isNaN(z)?cur+1:z+1,cur+1),2147483646)),'important')}catch(e){}};[0,60,400,1000].forEach(function(t){setTimeout(fix,t)})})(wrap);
   window.__ppShareClose = function () { if (!document.getElementById('ppShareSheet')) return false; _closeShareSheet(); return true; };
   wrap.onclick = (e) => { if (e.target === wrap) _closeShareSheet(); };
   const box = document.createElement('div');
