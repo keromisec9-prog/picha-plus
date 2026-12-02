@@ -19651,6 +19651,8 @@ function on(id){var e=document.getElementById(id);return !!(e&&e.classList.conta
 window._mpfHold=function(){try{
   if(on('mpfCmt'))return true;
   var g=document.getElementById('giftSheet');if(g&&g.style.display&&g.style.display!=='none')return true;
+  // Native sheets (gift, comments) are not in the DOM, so ask the native view. Keeps autoscroll paused while they are open.
+  try{if(window.PichaShorts){if(PichaShorts.giftIsOpen&&PichaShorts.giftIsOpen())return true;if(PichaShorts.cmtIsOpen&&PichaShorts.cmtIsOpen())return true}}catch(e){}
   if(document.getElementById('ppShareSheet'))return true;
 }catch(e){}return false};
 var last=false;
