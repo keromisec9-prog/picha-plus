@@ -19568,7 +19568,20 @@ window.__giftBack=function(){
 function natPost(o){try{PichaShorts.giftState(JSON.stringify(o))}catch(e){}}
 function natRes(o){try{PichaShorts.giftResult(JSON.stringify(o))}catch(e){}}
 var nGift={};
+// Own creator username, loaded once per sign-in so a self-gift is caught on the device without a request.
+// The worker still enforces creator === sender on /gifts/send; this only saves a round trip for the honest app.
+var myUn=null,myUnTok="";
+function loadMyUn(){
+  var t=tk();if(!t||myUnTok===t)return;
+  myUnTok=t;myUn=null;
+  var dv="";try{dv=getDeviceId()}catch(e){}
+  fetch(API+"/studio/profile",{headers:{"X-Session-Token":t,"X-Device-Id":dv}})
+  .then(function(r){return r.json().catch(function(){return {}})})
+  .then(function(d){if(d&&d.ok&&d.profile&&d.profile.username)myUn=String(d.profile.username).toLowerCase().trim()})
+  .catch(function(){myUnTok=""});
+}
 window._mpfNatGiftOpen=function(i){
+  loadMyUn();
   window.__natGiftHs={s:history.state,h:location.href};
   var tg=window._mpfGiftTarget(i);
   if(!tk()){natPost({bal:-1,msg:"Sign in to send gifts"});return}
@@ -19589,6 +19602,7 @@ window._mpfNatGiftSend=function(i,gid){
   var t=tk(),tg=window._mpfGiftTarget(i),c=G.filter(function(g){return g[0]===gid})[0];
   if(!t){natRes({ok:false,msg:"Sign in to send gifts"});return}
   if(!c||tg.none){natRes({ok:false,msg:"This short has no creator to gift."});return}
+  if(tg.creator&&myUn&&String(tg.creator).toLowerCase().trim()===myUn){natRes({ok:false,msg:"You cannot gift yourself"});return}
   if(bal()<c[2]){natRes({ok:false,msg:"Not enough coins"});return}
   var key=i+":"+gid;
   if(!nGift[key])nGift[key]="n"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
