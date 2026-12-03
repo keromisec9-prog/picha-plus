@@ -3382,30 +3382,15 @@ html[data-theme="light"] .rc-pack.sel{background:#fff6dc}
 </style>
 <style id="bn-saved-notitle">#bnSavedGrid .card-title,#bnSavedGrid .category-card-label{display:none!important}</style>
 <style id="cat-count-pill">#categoryCount{background:rgba(255,255,255,0.06)!important;color:#9a9a9a!important;font-size:0.75rem!important;font-weight:500!important;padding:0.4rem 0.75rem!important;border-radius:8px!important;margin-left:auto!important;margin-right:2.5rem!important;white-space:nowrap!important}#categoryCount:empty{display:block!important;background:none!important;padding:0!important;margin-right:0!important}</style>
-<style id="pp-group-css">
-#ppActions{flex-wrap:nowrap!important;gap:.6rem!important;align-items:center!important}
-#ppActions #infoPlayBtn{flex:0 0 120px!important}
-#ppGroup{display:flex;align-items:stretch;flex:1 1 auto;min-width:0;height:40px;border:1.3px solid var(--gold);border-radius:24px;background:rgba(0,0,0,.3);overflow:hidden}
-#ppGroup>*{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center}
-#ppGroup>*+*{border-left:1px solid rgba(255,255,255,.2)}
-#ppGroup .pp-act{gap:0!important;height:100%}
-#ppGroup .pp-lbl{display:none!important}
-#ppGroup .info-add-btn{width:100%!important;height:100%!important;border:none!important;border-radius:0!important;background:transparent!important;display:flex!important;align-items:center;justify-content:center}
-#ppGroup #infoDownloadBtn{font-size:0!important;height:100%!important;width:auto!important}
-#ppGroup #infoDownloadBtn svg{border:none!important;padding:0!important;width:18px!important;height:18px!important}
-</style>
-<style id="pp-group-css2">
-#ppActions #infoPlayBtn{height:56px!important;border-radius:8px!important;flex:0 0 100px!important}
-#ppGroup{height:56px!important;border-radius:8px!important}
-#ppGroup>*{flex-direction:column!important;justify-content:center!important;gap:4px!important}
-#ppGroup .pp-act{gap:4px!important}
-#ppGroup .pp-lbl{display:block!important;font-size:.6rem!important;line-height:1!important;color:#d0d0d0!important;white-space:nowrap}
-#ppGroup .pp-act .info-add-btn{width:auto!important;height:auto!important;flex:0 0 auto}
-#ppGroup #giftBtn{width:auto!important;height:100%!important;border:none!important;border-radius:0!important;background:transparent!important;display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:4px!important;color:#fff!important}
-#ppGroup #giftBtn svg{width:18px!important;height:18px!important}
-#ppGroup #giftBtn::after{content:"Gift";font-size:.6rem;line-height:1;color:#d0d0d0}
-#ppGroup #infoDownloadBtn{font-size:0!important;flex-direction:column!important;gap:4px!important;width:auto!important}
-#ppGroup #infoDownloadBtn::after{content:"Download";font-size:.6rem;line-height:1;color:#d0d0d0}
+<style id="pp-group-css3">
+#ppActions{flex-wrap:nowrap!important;align-items:flex-start!important}
+#ppGroup{display:flex;align-items:flex-start;flex:1 1 auto;min-width:0;border:none;background:transparent}
+#ppGroup>.pp-act{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px}
+#ppGroup .pp-lbl{display:block!important;font-size:.62rem!important;line-height:1!important;color:#d0d0d0!important;white-space:nowrap}
+#ppGroup .pp-act>button{width:40px!important;height:40px!important;padding:0!important;margin:0!important;border:none!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;display:flex!important;align-items:center;justify-content:center;color:#fff!important;font-size:0!important}
+#ppGroup .pp-act>button svg{width:18px!important;height:18px!important;padding:0!important;border:none!important;box-sizing:content-box}
+#ppGroup .pp-act>button .material-symbols-rounded{font-size:18px!important}
+#ppGroup .pp-act:has(>button[style*="display: none"]){display:none!important}
 </style>
 </head>
 <div id="g_id_onload" data-client_id="37619691033-cjjhb99r0d9tojuqtea8knpo8f6ninid.apps.googleusercontent.com" data-callback="handleOneTap" data-auto_prompt="true" data-cancel_on_tap_outside="false"></div>
@@ -20199,10 +20184,11 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
 })();
 </script>
 
-<script>(function(){function $(i){return document.getElementById(i)}var q=0;
+<script id="pp-group-js">(function(){function $(i){return document.getElementById(i)}var q=0;
+function cell(b,t){if(!b)return null;var pa=b.parentNode;if(pa&&pa.classList&&pa.classList.contains("pp-act"))return pa;var d=document.createElement("div");d.className="pp-act";pa.insertBefore(d,b);d.appendChild(b);var l=document.createElement("span");l.className="pp-lbl";l.textContent=t;d.appendChild(l);return d}
 function g(){q=0;var a=$("ppActions");if(!a)return;var grp=$("ppGroup");if(!grp){grp=document.createElement("div");grp.id="ppGroup";a.appendChild(grp)}
 var add=$("infoAddBtn"),sh=a.querySelector('button[title="Share"]');
-var want=[add&&(add.closest(".pp-act")||add),$("giftBtn"),$("infoDownloadBtn"),sh&&(sh.closest(".pp-act")||sh)].filter(Boolean);
+var want=[add&&(add.closest(".pp-act")||add),cell($("giftBtn"),"Gift"),cell($("infoDownloadBtn"),"Download"),sh&&(sh.closest(".pp-act")||sh)].filter(Boolean);
 var cur=Array.prototype.slice.call(grp.children);
 if(cur.length===want.length&&want.every(function(n,i){return cur[i]===n}))return;
 want.forEach(function(n){grp.appendChild(n)})}
