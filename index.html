@@ -19660,6 +19660,7 @@ window._mpfHold=function(){try{
 var last=false;
 setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTick()}catch(e){}}},250);
 })();</script>
+<style id="pp-cat-scroll">#bnCategoriesPage .bn-tabs-row{position:relative!important}</style>
 <script id="pp-bnav-hide">
 (function(){
   var nav=null,hidden=false,lastY=0,lockUntil=0;
@@ -19737,6 +19738,31 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
   setInterval(function(){
     svBind();
     if(hidden&&svHid&&!svOn()){svHid=false;set(false)}
+  },250);
+  var catHid=false;
+  function catOn(){var p=document.getElementById("bnCategoriesPage");return !!(p&&p.getClientRects().length>0)}
+  function catBind(){
+    var p=document.getElementById("bnCategoriesPage");
+    if(!p||p.__ppBn)return;
+    p.__ppBn=1;
+    var catLastY=p.scrollTop;
+    p.addEventListener("scroll",function(){
+      var c=p.scrollTop,d=c-catLastY;
+      catLastY=c;
+      if(!catOn())return;
+      if(c<=0){catHid=false;set(false);return}
+      if(Date.now()<lockUntil)return;
+      if(Math.abs(d)<3)return;
+      catHid=d>0;
+      fyHid=false;
+      svHid=false;
+      set(d>0);
+    },{passive:true});
+  }
+  catBind();
+  setInterval(function(){
+    catBind();
+    if(hidden&&catHid&&!catOn()){catHid=false;set(false)}
   },250);
   window.addEventListener("popstate",function(){setTimeout(function(){lock();set(false)},80)});
   window.addEventListener("hashchange",function(){setTimeout(function(){lock();set(false)},80)});
