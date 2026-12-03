@@ -3380,6 +3380,7 @@ html[data-theme="light"] #rechargeModal :is(.rc-n,.rc-bal-n,.modal-title){color:
 html[data-theme="light"] .rc-bal,html[data-theme="light"] .rc-pack{background:#f2f2f2;color:#111}
 html[data-theme="light"] .rc-pack.sel{background:#fff6dc}
 </style>
+<style id="bn-saved-notitle">#bnSavedGrid .card-title{display:none!important}</style>
 </head>
 <div id="g_id_onload" data-client_id="37619691033-cjjhb99r0d9tojuqtea8knpo8f6ninid.apps.googleusercontent.com" data-callback="handleOneTap" data-auto_prompt="true" data-cancel_on_tap_outside="false"></div>
 <body>
@@ -3955,9 +3956,8 @@ function saveProgress(id, pos, dur, forceSync, title) {
     </div>
     <div class="footer-bottom">
       <span>© 2025 Picha Entertainment Plus. All rights reserved.</span>
-      <span>Built for East Africa 🌍</span>
-    </div>
-  <div style="text-align:center;padding:14px 12px;font-size:13px;opacity:.75">Built by <a href="https://kerosoftz.mypicha.uk/" style="color:inherit;text-decoration:underline" title="KerosoftZ, software development studio in Uganda">KerosoftZ</a></div></footer>
+      <span style="display:inline-flex;align-items:center;gap:8px">Built by <a href="https://kerosoftz.mypicha.uk/" title="KerosoftZ, software development studio in Uganda" style="display:inline-flex"><img src="/assets/ksz-mark.png" alt="KerosoftZ" height="22" style="height:22px;width:auto"></a></span>
+    </div></footer>
   <!-- BOTTOM NAV -->
   <div class="apk-banner" id="apkBanner" style="display:none;">
     <img src="icon-192.png" class="apk-banner-icon" alt=""/>
@@ -7126,7 +7126,7 @@ function renderContinueWatching() {
           ? `<img class="card-poster" src="${m.poster}" alt="${esc(m.title)}" loading="lazy">`
           : `<div class="card-poster-placeholder">▶</div>`}
         <div class="card-overlay" style="opacity:1;background:linear-gradient(to top,rgba(0,0,0,0.9) 0%,transparent 60%);">
-          <div class="card-title">${esc(m.title)}</div>
+          
           <div style="font-size:0.65rem;color:var(--gold);margin-bottom:0.4rem;">
             ${m.isSeries ? `${m.epLabel} · ` : ''}${formatTime(m.prog.position)} watched
           </div>
