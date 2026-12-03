@@ -3382,6 +3382,7 @@ html[data-theme="light"] .rc-pack.sel{background:#fff6dc}
 </style>
 <style id="bn-saved-notitle">#bnSavedGrid .card-title,#bnSavedGrid .category-card-label{display:none!important}</style>
 <style id="cat-count-pill">#categoryCount{background:rgba(255,255,255,0.06)!important;color:#9a9a9a!important;font-size:0.75rem!important;font-weight:500!important;padding:0.4rem 0.75rem!important;border-radius:8px!important;margin-left:auto!important;margin-right:2.5rem!important;white-space:nowrap!important}#categoryCount:empty{display:block!important;background:none!important;padding:0!important;margin-right:0!important}</style>
+<style id="gift-row-fit">#ppActions{flex-wrap:nowrap!important;gap:.5rem!important}#ppActions #infoPlayBtn{flex:1 1 0!important;min-width:64px!important}#ppActions>*{flex-shrink:0}#ppActions>#infoPlayBtn{flex-shrink:1}</style>
 </head>
 <div id="g_id_onload" data-client_id="37619691033-cjjhb99r0d9tojuqtea8knpo8f6ninid.apps.googleusercontent.com" data-callback="handleOneTap" data-auto_prompt="true" data-cancel_on_tap_outside="false"></div>
 <body>
@@ -19623,7 +19624,7 @@ function ensure(){
   var m=$("infoModal");if(!m||!m.classList.contains("active"))return;
   var b=$("giftBtn");
   if(!b){
-    var sh=m.querySelector('button[title="Share"]');if(!sh)return;
+    var sh=m.querySelector('#infoAddBtn');if(!sh)return;
     b=document.createElement("button");b.id="giftBtn";b.type="button";b.className="info-add-btn";b.title="Gift";
     b.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="'+GP+'"/></svg>';
     b.addEventListener("click",open);
