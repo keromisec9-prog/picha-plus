@@ -3382,7 +3382,18 @@ html[data-theme="light"] .rc-pack.sel{background:#fff6dc}
 </style>
 <style id="bn-saved-notitle">#bnSavedGrid .card-title,#bnSavedGrid .category-card-label{display:none!important}</style>
 <style id="cat-count-pill">#categoryCount{background:rgba(255,255,255,0.06)!important;color:#9a9a9a!important;font-size:0.75rem!important;font-weight:500!important;padding:0.4rem 0.75rem!important;border-radius:8px!important;margin-left:auto!important;margin-right:2.5rem!important;white-space:nowrap!important}#categoryCount:empty{display:block!important;background:none!important;padding:0!important;margin-right:0!important}</style>
-<style id="gift-row-fit">#ppActions{flex-wrap:nowrap!important;gap:.5rem!important}#ppActions #infoPlayBtn{flex:1 1 0!important;min-width:64px!important}#ppActions>*{flex-shrink:0}#ppActions>#infoPlayBtn{flex-shrink:1}</style>
+<style id="pp-group-css">
+#ppActions{flex-wrap:nowrap!important;gap:.6rem!important;align-items:center!important}
+#ppActions #infoPlayBtn{flex:0 0 120px!important}
+#ppGroup{display:flex;align-items:stretch;flex:1 1 auto;min-width:0;height:40px;border:1.3px solid var(--gold);border-radius:24px;background:rgba(0,0,0,.3);overflow:hidden}
+#ppGroup>*{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center}
+#ppGroup>*+*{border-left:1px solid rgba(255,255,255,.2)}
+#ppGroup .pp-act{gap:0!important;height:100%}
+#ppGroup .pp-lbl{display:none!important}
+#ppGroup .info-add-btn{width:100%!important;height:100%!important;border:none!important;border-radius:0!important;background:transparent!important;display:flex!important;align-items:center;justify-content:center}
+#ppGroup #infoDownloadBtn{font-size:0!important;height:100%!important;width:auto!important}
+#ppGroup #infoDownloadBtn svg{border:none!important;padding:0!important;width:18px!important;height:18px!important}
+</style>
 </head>
 <div id="g_id_onload" data-client_id="37619691033-cjjhb99r0d9tojuqtea8knpo8f6ninid.apps.googleusercontent.com" data-callback="handleOneTap" data-auto_prompt="true" data-cancel_on_tap_outside="false"></div>
 <body>
@@ -19628,7 +19639,7 @@ function ensure(){
     b=document.createElement("button");b.id="giftBtn";b.type="button";b.className="info-add-btn";b.title="Gift";
     b.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="'+GP+'"/></svg>';
     b.addEventListener("click",open);
-    sh.parentNode.insertBefore(b,sh.nextSibling);
+    var tg=sh.closest('.pp-act')||sh;tg.parentNode.insertBefore(b,tg.nextSibling);
   }
   b.style.display=(tid(item())&&tk())?"":"none";
 }
@@ -20175,5 +20186,14 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
 })();
 </script>
 
+<script>(function(){function $(i){return document.getElementById(i)}var q=0;
+function g(){q=0;var a=$("ppActions");if(!a)return;var grp=$("ppGroup");if(!grp){grp=document.createElement("div");grp.id="ppGroup";a.appendChild(grp)}
+var add=$("infoAddBtn"),sh=a.querySelector('button[title="Share"]');
+var want=[add&&(add.closest(".pp-act")||add),$("giftBtn"),$("infoDownloadBtn"),sh&&(sh.closest(".pp-act")||sh)].filter(Boolean);
+var cur=Array.prototype.slice.call(grp.children);
+if(cur.length===want.length&&want.every(function(n,i){return cur[i]===n}))return;
+want.forEach(function(n){grp.appendChild(n)})}
+function sched(){if(!q){q=1;requestAnimationFrame(g)}}
+var m=$("infoModal");if(m)new MutationObserver(sched).observe(m,{childList:true,subtree:true});g()})();</script>
 </body>
 </html>
