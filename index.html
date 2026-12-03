@@ -19660,5 +19660,40 @@ window._mpfHold=function(){try{
 var last=false;
 setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTick()}catch(e){}}},250);
 })();</script>
+<script id="pp-bnav-hide">
+(function(){
+  var nav=null,hidden=false,lastY=0,lockUntil=0;
+  function y(){return window.pageYOffset||document.documentElement.scrollTop||0}
+  function getNav(){
+    if(!nav||!nav.isConnected){
+      nav=document.getElementById("bottomNav");
+      if(nav){nav.style.transition="transform .2s ease-out";nav.style.willChange="transform"}
+    }
+    return nav;
+  }
+  function set(v){
+    var n=getNav();
+    if(!n||v===hidden)return;
+    hidden=v;
+    n.style.transform=v?"translateY("+(n.offsetHeight+40)+"px)":"";
+  }
+  function lock(){lockUntil=Date.now()+350;lastY=y()}
+  lastY=y();
+  window.addEventListener("scroll",function(){
+    var c=y(),d=c-lastY;
+    lastY=c;
+    if(c<=0){set(false);return}
+    if(Date.now()<lockUntil)return;
+    if(Math.abs(d)<3)return;
+    set(d>0);
+  },{passive:true});
+  window.addEventListener("resize",lock,{passive:true});
+  if(window.visualViewport)window.visualViewport.addEventListener("resize",lock,{passive:true});
+  document.addEventListener("focusin",function(){lock();set(false)});
+  window.addEventListener("popstate",function(){setTimeout(function(){lock();set(false)},80)});
+  window.addEventListener("hashchange",function(){setTimeout(function(){lock();set(false)},80)});
+})();
+</script>
+
 </body>
 </html>
