@@ -20207,6 +20207,43 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
       };
     }
   }
+  window._mpfNatSwipe=function(dir){
+    if(dir!=="feed"||!P)return;
+    var t;try{t=_fyTab}catch(e){return}
+    if(t!=="shorts"||!shown(P))return;
+    var c=paneOf(1);
+    if(!c||(c.dataset&&c.dataset.overlay==="1"))return;
+    rm(document.getElementById("ppFySk"));
+    var sk=document.createElement("div");
+    sk.id="ppFySk";
+    sk.innerHTML=feedHTML();
+    sk.style.cssText="position:absolute;left:0;right:0;top:"+c.offsetTop+"px;overflow:hidden";
+    P.appendChild(sk);
+    fit(sk);
+    window.__ppFySk=sk;
+    window.__ppFyDefer="feed";
+    try{fyTab("feed")}catch(e){}
+    var left=window.__ppFyDefer;
+    window.__ppFyDefer=null;
+    var np=paneOf(0);
+    if(np){sk.style.top=np.offsetTop+"px";fit(sk)}
+    if(left){requestAnimationFrame(function(){rm(sk)})}
+    setTimeout(function(){rm(sk)},6000);
+  };
+  var lastSkin=null;
+  setInterval(function(){
+    try{
+      if(!window._mpfNativeOn){lastSkin=null;return}
+      if(!window.PichaShorts||!PichaShorts.skin||!P)return;
+      var m=getComputedStyle(P).backgroundColor.match(/[\d.]+/g);
+      if(!m||m.length<3)return;
+      if(m.length>3&&parseFloat(m[3])<0.5)return;
+      var v=((255<<24)|(parseInt(m[0],10)<<16)|(parseInt(m[1],10)<<8)|parseInt(m[2],10));
+      if(v===lastSkin)return;
+      lastSkin=v;
+      PichaShorts.skin(v);
+    }catch(e){}
+  },700);
   bind();install();
   setInterval(function(){bind();install()},500);
 })();
