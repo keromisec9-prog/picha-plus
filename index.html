@@ -19705,6 +19705,7 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
       if(Date.now()<lockUntil)return;
       if(Math.abs(d)<3)return;
       fyHid=d>0;
+      svHid=false;
       set(d>0);
     },{passive:true});
   }
@@ -19712,6 +19713,30 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
   setInterval(function(){
     fyBind();
     if(hidden&&fyHid&&!fyFeedOn()){fyHid=false;set(false)}
+  },250);
+  var svHid=false;
+  function svOn(){var p=document.getElementById("bnSavedPage");return !!(p&&p.getClientRects().length>0)}
+  function svBind(){
+    var p=document.getElementById("bnSavedPage");
+    if(!p||p.__ppBn)return;
+    p.__ppBn=1;
+    var svLastY=p.scrollTop;
+    p.addEventListener("scroll",function(){
+      var c=p.scrollTop,d=c-svLastY;
+      svLastY=c;
+      if(!svOn())return;
+      if(c<=0){svHid=false;set(false);return}
+      if(Date.now()<lockUntil)return;
+      if(Math.abs(d)<3)return;
+      svHid=d>0;
+      fyHid=false;
+      set(d>0);
+    },{passive:true});
+  }
+  svBind();
+  setInterval(function(){
+    svBind();
+    if(hidden&&svHid&&!svOn()){svHid=false;set(false)}
   },250);
   window.addEventListener("popstate",function(){setTimeout(function(){lock();set(false)},80)});
   window.addEventListener("hashchange",function(){setTimeout(function(){lock();set(false)},80)});
