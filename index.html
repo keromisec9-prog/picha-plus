@@ -20259,5 +20259,48 @@ if(cur.length===want.length&&want.every(function(n,i){return cur[i]===n}))return
 want.forEach(function(n){grp.appendChild(n)})}
 function sched(){if(!q){q=1;requestAnimationFrame(g)}}
 var m=$("infoModal");if(m)new MutationObserver(sched).observe(m,{childList:true,subtree:true});g()})();</script>
+<script id="pp-perf">
+(function(){
+  var on=false;
+  try{
+    if(/[?&]perf=1/.test(location.search))localStorage.setItem("ppPerf","1");
+    if(/[?&]perf=0/.test(location.search))localStorage.removeItem("ppPerf");
+    on=localStorage.getItem("ppPerf")==="1";
+  }catch(e){}
+  if(!on)return;
+  var box=document.createElement("div");
+  box.style.cssText="position:fixed;left:4px;bottom:66px;z-index:2147483000;font:10px/1.35 monospace;color:#7CFFB2;background:rgba(0,0,0,.75);padding:4px 6px;border-radius:6px;white-space:pre";
+  document.body.appendChild(box);
+  var last=performance.now(),fpsT=last,fpsC=0,fps=0,lastScroll=0;
+  var sf=0,sj=0,sw=0,lt=0,ltMax=0,nodes=0;
+  function reset(){sf=0;sj=0;sw=0;lt=0;ltMax=0}
+  box.addEventListener("click",reset);
+  document.addEventListener("scroll",function(){lastScroll=performance.now()},{capture:true,passive:true});
+  try{
+    new PerformanceObserver(function(l){
+      l.getEntries().forEach(function(e){lt++;if(e.duration>ltMax)ltMax=e.duration});
+    }).observe({entryTypes:["longtask"]});
+  }catch(e){}
+  setInterval(function(){nodes=document.getElementsByTagName("*").length},2000);
+  function render(){
+    var tab="";
+    try{tab=_bnActive;if(tab==="foryou")tab+="/"+_fyTab}catch(e){}
+    box.textContent="fps "+fps.toFixed(0)+"   nodes "+nodes+
+      "\nscrolling frames "+sf+"   over 25ms "+sj+" ("+(sf?Math.round(100*sj/sf):0)+"%)"+
+      "\nworst frame "+Math.round(sw)+"ms"+
+      "\nlong tasks "+lt+"   max "+Math.round(ltMax)+"ms"+
+      "\ntab "+tab+"   (tap box = reset)";
+  }
+  function loop(now){
+    var d=now-last;last=now;
+    fpsC++;
+    if(now-fpsT>=1000){fps=fpsC*1000/(now-fpsT);fpsC=0;fpsT=now;render()}
+    if(now-lastScroll<120&&d<500){sf++;if(d>25)sj++;if(d>sw)sw=d}
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+
 </body>
 </html>
