@@ -19769,13 +19769,19 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
 })();
 </script>
 
-<script id="pp-cat-swipe">
+<style id="pp-cat-drag-css">#bnCategoriesPage{touch-action:pan-y}</style>
+<script id="pp-cat-drag">
 (function(){
-  var sx=0,sy=0,ok=false;
-  function tabs(){
-    var a=[],ids=["bit-genre","bit-vj","bit-shortfilm"];
-    for(var i=0;i<ids.length;i++){var b=document.getElementById(ids[i]);if(b&&b.getClientRects().length>0)a.push(b)}
-    return a;
+  var ANIM=190,SNAP=0.14,VEL=0.22;
+  var ORDER=["genre","vj"],IDS={genre:"bnGenreList",vj:"bnVjList"};
+  var st=null,busy=false,P=null;
+  function lst(i){return document.getElementById(IDS[ORDER[i]])}
+  function curIdx(){
+    for(var i=0;i<ORDER.length;i++){
+      var b=document.getElementById("bit-"+ORDER[i]);
+      if(b&&b.getClientRects().length>0&&b.classList.contains("active"))return i;
+    }
+    return -1;
   }
   function hScroll(el,root){
     while(el&&el!==root){
@@ -19787,35 +19793,117 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
     }
     return false;
   }
+  function reset(el){
+    el.style.position="";el.style.left="";el.style.right="";el.style.top="";
+    el.style.transform="";el.style.willChange="";
+  }
+  function clearPeek(s){
+    if(s&&s.peek>=0){var inc=lst(s.peek);reset(inc);inc.style.display="none";s.peek=-1}
+  }
+  function mountPeek(s,ni){
+    var inc=lst(ni),c=lst(s.i);
+    if(ORDER[ni]==="vj"&&!inc.querySelector("#vrList")&&typeof bnBuildVJList==="function"){try{bnBuildVJList()}catch(e){}}
+    inc.style.display="block";
+    inc.style.position="absolute";
+    inc.style.left="0";inc.style.right="0";
+    inc.style.top=Math.max(c.offsetTop,P.scrollTop)+"px";
+    inc.style.willChange="transform";
+    s.peek=ni;
+  }
+  function go(s,ni,dx,vel){
+    busy=true;
+    var c=lst(s.i),inc=lst(ni),W=s.W,fwd=ni>s.i;
+    var fin=fwd?-W:W,start=(fwd?W:-W)+dx;
+    var remain=Math.max(40,W-Math.abs(dx));
+    var v=Math.max(0,vel||0);
+    var dur=v>0.05?Math.min(ANIM,Math.max(170,2*remain/v)):ANIM;
+    var s0=Math.min(3,Math.max(1,v*dur/remain));
+    var easing="cubic-bezier(0.25,"+(0.25*s0).toFixed(3)+",0.25,1)";
+    var done=false,anims=[];
+    function finish(){
+      if(done)return;done=true;
+      anims.forEach(function(a){try{a.cancel()}catch(e){}});
+      reset(c);reset(inc);
+      bnInnerTab(ORDER[ni]);
+      if(P.scrollTop>inc.offsetTop)P.scrollTop=inc.offsetTop;
+      busy=false;
+    }
+    try{
+      if(c.animate)anims.push(c.animate([{transform:"translate3d("+dx+"px,0,0)"},{transform:"translate3d("+fin+"px,0,0)"}],{duration:dur,easing:easing,fill:"both"}));
+      if(inc.animate)anims.push(inc.animate([{transform:"translate3d("+start+"px,0,0)"},{transform:"translate3d(0px,0,0)"}],{duration:dur,easing:easing,fill:"both"}));
+    }catch(e){anims.length=0}
+    if(!anims.length){finish();return}
+    anims[0].onfinish=finish;
+    setTimeout(finish,dur+120);
+  }
+  function snapBack(s,dx){
+    busy=true;
+    var c=lst(s.i),inc=s.peek>=0?lst(s.peek):null;
+    var dir=inc?(s.peek>s.i?1:-1):0;
+    var t0=performance.now();
+    function frame(now){
+      var t=Math.min((now-t0)/ANIM,1),e=1-Math.pow(1-t,3);
+      c.style.transform="translateX("+(dx*(1-e))+"px)";
+      if(inc){var a=s.W*dir+dx,b=s.W*dir;inc.style.transform="translateX("+(a+(b-a)*e)+"px)"}
+      if(t<1){requestAnimationFrame(frame);return}
+      reset(c);
+      if(inc){reset(inc);inc.style.display="none"}
+      busy=false;
+    }
+    requestAnimationFrame(frame);
+  }
   function bind(){
     var p=document.getElementById("bnCategoriesPage");
-    if(!p||p.__ppSw)return;
-    p.__ppSw=1;
+    if(!p||p.__ppDr)return;
+    p.__ppDr=1;P=p;
     p.addEventListener("touchstart",function(e){
-      ok=false;
-      if(e.touches.length!==1)return;
+      if(busy||e.touches.length!==1){st=null;return}
       var t=e.touches[0];
-      if(t.clientX<24||t.clientX>window.innerWidth-24)return;
+      if(t.clientX<24||t.clientX>window.innerWidth-24){st=null;return}
       var el=e.target;
-      if(el&&el.closest&&el.closest("input,textarea,select"))return;
-      if(hScroll(el,p))return;
-      sx=t.clientX;sy=t.clientY;ok=true;
+      if(el&&el.closest&&el.closest("input,textarea,select")){st=null;return}
+      if(hScroll(el,p)){st=null;return}
+      var i=curIdx();
+      if(i<0){st=null;return}
+      st={x:t.clientX,y:t.clientY,i:i,mode:0,dx:0,lx:t.clientX,lt:performance.now(),v:0,peek:-1,W:p.clientWidth};
     },{passive:true});
-    p.addEventListener("touchend",function(e){
-      if(!ok)return;
-      ok=false;
-      var t=e.changedTouches[0];
-      var dx=t.clientX-sx,dy=t.clientY-sy;
-      if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.8)return;
-      var a=tabs(),cur=-1;
-      for(var i=0;i<a.length;i++){if(a[i].classList.contains("active"))cur=i}
-      if(cur<0)return;
-      var nx=cur+(dx<0?1:-1);
-      if(nx<0||nx>=a.length)return;
-      bnInnerTab(a[nx].id.replace("bit-",""));
-      p.scrollTop=0;
+    p.addEventListener("touchmove",function(e){
+      if(!st||busy)return;
+      var t=e.touches[0],dx=t.clientX-st.x,dy=t.clientY-st.y;
+      if(st.mode===0){
+        if(Math.abs(dx)<8&&Math.abs(dy)<8)return;
+        if(Math.abs(dx)>Math.abs(dy)*1.2){st.mode=1}else{st=null;return}
+      }
+      var now=performance.now(),dt=now-st.lt;
+      if(dt>0)st.v=(t.clientX-st.lx)/dt;
+      st.lx=t.clientX;st.lt=now;st.dx=dx;
+      var c=lst(st.i);
+      c.style.willChange="transform";
+      c.style.transform="translateX("+dx+"px)";
+      var ni=dx<0?st.i+1:st.i-1;
+      if(ni>=0&&ni<ORDER.length){
+        if(st.peek!==ni){clearPeek(st);mountPeek(st,ni)}
+        lst(ni).style.transform="translateX("+((dx<0?st.W:-st.W)+dx)+"px)";
+      }else{clearPeek(st)}
     },{passive:true});
-    p.addEventListener("touchcancel",function(){ok=false},{passive:true});
+    p.addEventListener("touchend",function(){
+      if(!st)return;
+      var s=st;st=null;
+      if(s.mode!==1)return;
+      var dx=s.dx,ratio=Math.abs(dx)/s.W;
+      var vel=(performance.now()-s.lt>80)?0:(dx<0?-s.v:s.v);
+      var ni=dx<0?s.i+1:s.i-1;
+      var has=ni>=0&&ni<ORDER.length;
+      if(has&&(ratio>=SNAP||vel>=VEL)){
+        if(s.peek!==ni){clearPeek(s);mountPeek(s,ni)}
+        go(s,ni,dx,vel);
+      }else{snapBack(s,dx)}
+    },{passive:true});
+    p.addEventListener("touchcancel",function(){
+      if(!st)return;
+      var s=st;st=null;
+      if(s.mode===1)snapBack(s,s.dx);
+    },{passive:true});
   }
   bind();
   setInterval(bind,500);
