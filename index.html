@@ -19769,5 +19769,58 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
 })();
 </script>
 
+<script id="pp-cat-swipe">
+(function(){
+  var sx=0,sy=0,ok=false;
+  function tabs(){
+    var a=[],ids=["bit-genre","bit-vj","bit-shortfilm"];
+    for(var i=0;i<ids.length;i++){var b=document.getElementById(ids[i]);if(b&&b.getClientRects().length>0)a.push(b)}
+    return a;
+  }
+  function hScroll(el,root){
+    while(el&&el!==root){
+      if(el.nodeType===1){
+        var ox=getComputedStyle(el).overflowX;
+        if((ox==="auto"||ox==="scroll")&&el.scrollWidth>el.clientWidth+1)return true;
+      }
+      el=el.parentElement;
+    }
+    return false;
+  }
+  function bind(){
+    var p=document.getElementById("bnCategoriesPage");
+    if(!p||p.__ppSw)return;
+    p.__ppSw=1;
+    p.addEventListener("touchstart",function(e){
+      ok=false;
+      if(e.touches.length!==1)return;
+      var t=e.touches[0];
+      if(t.clientX<24||t.clientX>window.innerWidth-24)return;
+      var el=e.target;
+      if(el&&el.closest&&el.closest("input,textarea,select"))return;
+      if(hScroll(el,p))return;
+      sx=t.clientX;sy=t.clientY;ok=true;
+    },{passive:true});
+    p.addEventListener("touchend",function(e){
+      if(!ok)return;
+      ok=false;
+      var t=e.changedTouches[0];
+      var dx=t.clientX-sx,dy=t.clientY-sy;
+      if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.8)return;
+      var a=tabs(),cur=-1;
+      for(var i=0;i<a.length;i++){if(a[i].classList.contains("active"))cur=i}
+      if(cur<0)return;
+      var nx=cur+(dx<0?1:-1);
+      if(nx<0||nx>=a.length)return;
+      bnInnerTab(a[nx].id.replace("bit-",""));
+      p.scrollTop=0;
+    },{passive:true});
+    p.addEventListener("touchcancel",function(){ok=false},{passive:true});
+  }
+  bind();
+  setInterval(bind,500);
+})();
+</script>
+
 </body>
 </html>
