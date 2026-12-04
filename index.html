@@ -20487,5 +20487,21 @@ var m=$("infoModal");if(m)new MutationObserver(sched).observe(m,{childList:true,
   },true);
 })();
 </script>
+<script id="pp-crbackkey">
+/* Phone back button -> the profile's own back arrow. Called by MainActivity.onBackPressed first.
+   Returns true when it handled the press. Zoom overlay closes first; a movie/series modal over the profile is left to the normal history flow. */
+window.__ppCrBackKey=function(){
+  try{
+    var z=document.getElementById("ppZoom");
+    if(z){z.click();return true}
+    var cr=document.getElementById("ppCr");
+    if(!cr||!cr.getClientRects().length)return false;
+    if(document.querySelector("#infoModal.active,#seriesModal.active"))return false;
+    var b=cr.querySelector('[data-a="back"]');
+    if(!b)return false;
+    b.click();return true;
+  }catch(e){return false}
+};
+</script>
 </body>
 </html>
