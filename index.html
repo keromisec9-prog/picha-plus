@@ -14005,6 +14005,8 @@ function _mpfNatTick() { if(performance.now()<(window.__ppDrag||0))return;
     var shownNow = cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 50 && r.height > 100;
     var inView = r.top > -2 && r.bottom < window.innerHeight + 2 && r.left > -2 && r.right < window.innerWidth + 2;
     var vis = shownNow && inView;
+    /* A creator profile (#ppCr) is open over the pager: never re-show the native pager, even while the share sheet is open. */
+    var ppc = document.getElementById('ppCr'); if (ppc && ppc.getClientRects().length) vis = false;
     var cut = null;
     var sh = null; try { var cm = document.getElementById('mpfCmt'); if (window._mpfCmtOpen && cm && cm.getClientRects().length) sh = cm; else { var ps = document.getElementById('ppShareSheet'); if (ps && ps.firstElementChild && ps.getClientRects().length) sh = ps.firstElementChild; } } catch (e) {} /* sheet-clip */
     if (vis && sh) { var chh = Math.round(sh.getBoundingClientRect().top - r.top); if (chh < 60) vis = false; else if (chh < r.height) cut = [0, 0, Math.round(r.width), chh]; }
