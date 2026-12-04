@@ -20512,6 +20512,7 @@ window.__ppCrBackKey=function(){
   var ORDER=["home","categories","foryou","saved"];
   function cur(){try{return typeof _bnActive==="string"?_bnActive:"home"}catch(e){return "home"}}
   function vis(el){return !!(el&&el.getClientRects().length)}
+  function inner(){var l=[].filter.call(document.querySelectorAll("#bnCategoriesPage .bn-inner-tab"),vis),k=-1;for(var j=0;j<l.length;j++)if(l[j].classList.contains("active"))k=j;return {list:l,idx:k}}
   function blocked(){
     try{
       if(typeof _navLockUntil!=="undefined"&&Date.now()<_navLockUntil)return true;
@@ -20539,6 +20540,7 @@ window.__ppCrBackKey=function(){
   window._ppTabGo=function(dir){
     var done=function(){try{window.PichaFeedSwipe.done()}catch(x){}};
     try{
+      if(cur()==="categories"){var tb0=inner();if(tb0.idx>=0&&((dir<0&&tb0.idx<tb0.list.length-1)||(dir>0&&tb0.idx>0))&&typeof window._ppNatCatGo==="function"){window._ppNatCatGo(dir);return}}
       var i=ORDER.indexOf(cur()),n=i+(dir<0?1:-1);
       if(i<0||n<0||n>=ORDER.length||blocked()){done();return}
       bnGo(ORDER[n]);
@@ -20552,11 +20554,20 @@ window.__ppCrBackKey=function(){
       if(i<0||cur()==="foryou")return;
       var el=e.target;
       var ok=e.touches.length===1&&!!el&&!!el.closest&&!el.closest("input,textarea,select")&&!blocked()&&!hscroll(el);
-      var skL=i<ORDER.length-1?2:0,skR=i>0?2:0;
+      var skL=i<ORDER.length-1?2:0,skR=i>0?2:0,tp=0;
       var nv=document.getElementById("bottomNav"),hh=innerHeight;
       if(nv&&nv.getBoundingClientRect().top>0)hh=Math.min(innerHeight,nv.getBoundingClientRect().top);
-      B.touch2(ok,0,hh,skL,skR,"_ppTabGo");
-      setTimeout(function(){try{B.touch2(ok,0,hh,skL,skR,"_ppTabGo")}catch(x){}},30);
+      if(cur()==="categories"){
+        var tb=inner();
+        if(tb.idx>=0){
+          var nx=tb.list[tb.idx+1],pv=tb.list[tb.idx-1];
+          skL=nx?(nx.id==="bit-vj"?2:3):2;skR=pv?(pv.id==="bit-vj"?2:3):2;
+        }
+        var sg=document.getElementById("bit-genre");
+        if(sg&&sg.parentElement){tp=Math.max(0,Math.round(sg.parentElement.getBoundingClientRect().bottom));hh=Math.max(200,hh-tp)}
+      }
+      B.touch2(ok,tp,hh,skL,skR,"_ppTabGo");
+      setTimeout(function(){try{B.touch2(ok,tp,hh,skL,skR,"_ppTabGo")}catch(x){}},30);
     }catch(x){}
   },{capture:false,passive:true});
 })();
