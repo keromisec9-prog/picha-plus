@@ -20316,9 +20316,23 @@ var m=$("infoModal");if(m)new MutationObserver(sched).observe(m,{childList:true,
 
 <script id="pp-prof-swipe">
 (function(){
+  function ppCrReady(){
+    var n=0,t=setInterval(function(){
+      n++;
+      var r=document.getElementById("ppCr"),ok=false;
+      if(r){
+        if(r.querySelector(".crbody"))ok=true;
+        else{var m=r.querySelector(".crmsg");if(m&&m.textContent.trim()!=="Lindako")ok=true}
+      }
+      if(ok||n>100){
+        clearInterval(t);
+        if(ok)requestAnimationFrame(function(){requestAnimationFrame(function(){try{PichaShorts.profReady()}catch(x){}})});
+      }
+    },60);
+  }
   var a0=window._mpfNatAct;
   if(typeof a0==="function"&&!a0.__ppProf){
-    var w=function(a){if(a==="profile")window.__ppCrFromPager=true;return a0.apply(this,arguments)};
+    var w=function(a){if(a==="profile"){window.__ppCrFromPager=true;ppCrReady()}return a0.apply(this,arguments)};
     w.__ppProf=1;window._mpfNatAct=w;
   }
   function hs(el,root){
