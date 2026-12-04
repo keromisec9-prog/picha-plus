@@ -14006,7 +14006,7 @@ function _mpfNatTick() { if(performance.now()<(window.__ppDrag||0))return;
     var inView = r.top > -2 && r.bottom < window.innerHeight + 2 && r.left > -2 && r.right < window.innerWidth + 2;
     var vis = shownNow && inView;
     /* A creator profile (#ppCr) is open over the pager: never re-show the native pager, even while the share sheet is open. */
-    var ppc = document.getElementById('ppCr'); if (ppc && ppc.getClientRects().length) vis = false;
+    var ppc = document.getElementById('ppCr'); if (vis && ppc && ppc.getClientRects().length) { var ex = document.elementFromPoint(Math.min(window.innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(window.innerHeight - 1, Math.max(0, r.top + r.height / 2))); if (ex && ppc.contains(ex)) vis = false; }
     var cut = null;
     var sh = null; try { var cm = document.getElementById('mpfCmt'); if (window._mpfCmtOpen && cm && cm.getClientRects().length) sh = cm; else { var ps = document.getElementById('ppShareSheet'); if (ps && ps.firstElementChild && ps.getClientRects().length) sh = ps.firstElementChild; } } catch (e) {} /* sheet-clip */
     if (vis && sh) { var chh = Math.round(sh.getBoundingClientRect().top - r.top); if (chh < 60) vis = false; else if (chh < r.height) cut = [0, 0, Math.round(r.width), chh]; }
