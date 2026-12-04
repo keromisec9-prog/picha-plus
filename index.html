@@ -20503,5 +20503,63 @@ window.__ppCrBackKey=function(){
   }catch(e){return false}
 };
 </script>
+<script id="pp-tabswipe">
+/* Native swipe between bottom-nav tabs: home <-> categories <-> foryou <-> saved.
+   Uses the existing PPWebView swipe layer (PichaFeedSwipe.touch2): on touchstart we say whether a swipe is allowed and which
+   directions exist; on commit the native side slides the page snapshot and calls window._ppTabGo(dir) (dir -1 = finger moved left = next tab).
+   For You is not swipe-started from here: it has its own Feed/Shorts swipes. */
+(function(){
+  var ORDER=["home","categories","foryou","saved"];
+  function cur(){try{return typeof _bnActive==="string"?_bnActive:"home"}catch(e){return "home"}}
+  function vis(el){return !!(el&&el.getClientRects().length)}
+  function blocked(){
+    try{
+      if(typeof _navLocked==="function"&&_navLocked())return true;
+      if(document.querySelector("#infoModal.active,#seriesModal.active,#playerModal.active,#categoryOverlay.active"))return true;
+      if(vis(document.getElementById("ppCr"))||vis(document.getElementById("ppZoom")))return true;
+      var ps=document.getElementById("ppShareSheet");if(ps&&ps.firstElementChild&&vis(ps))return true;
+      if(window._mpfCmtOpen||window.__giftOpen)return true;
+      if(window.PichaShorts){
+        if(PichaShorts.giftIsOpen&&PichaShorts.giftIsOpen())return true;
+        if(PichaShorts.cmtIsOpen&&PichaShorts.cmtIsOpen())return true;
+      }
+    }catch(e){}
+    return false;
+  }
+  function hscroll(el){
+    while(el&&el!==document.body&&el.nodeType===1){
+      if(el.scrollWidth>el.clientWidth+2){
+        var ox=getComputedStyle(el).overflowX;
+        if(ox==="auto"||ox==="scroll")return true;
+      }
+      el=el.parentElement;
+    }
+    return false;
+  }
+  window._ppTabGo=function(dir){
+    var done=function(){try{window.PichaFeedSwipe.done()}catch(x){}};
+    try{
+      var i=ORDER.indexOf(cur()),n=i+(dir<0?1:-1);
+      if(i<0||n<0||n>=ORDER.length||blocked()){done();return}
+      bnGo(ORDER[n]);
+    }catch(x){}
+    requestAnimationFrame(function(){setTimeout(done,300)});
+  };
+  document.addEventListener("touchstart",function(e){
+    try{
+      var B=window.PichaFeedSwipe;if(!B||!B.touch2)return;
+      var i=ORDER.indexOf(cur());
+      if(i<0||cur()==="foryou")return;
+      var el=e.target;
+      var ok=e.touches.length===1&&!!el&&!!el.closest&&!el.closest("input,textarea,select")&&!blocked()&&!hscroll(el);
+      var skL=i<ORDER.length-1?2:0,skR=i>0?2:0;
+      var nv=document.getElementById("bottomNav"),hh=innerHeight;
+      if(nv&&nv.getBoundingClientRect().top>0)hh=Math.min(innerHeight,nv.getBoundingClientRect().top);
+      B.touch2(ok,0,hh,skL,skR,"_ppTabGo");
+      setTimeout(function(){try{B.touch2(ok,0,hh,skL,skR,"_ppTabGo")}catch(x){}},30);
+    }catch(x){}
+  },{capture:false,passive:true});
+})();
+</script>
 </body>
 </html>
