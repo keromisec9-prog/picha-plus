@@ -20381,13 +20381,13 @@ var m=$("infoModal");if(m)new MutationObserver(sched).observe(m,{childList:true,
       var s=typeof u==="string"?u:((u&&u.url)||"");
       if(s.indexOf("/studio/creator/"+SENT)>-1||s.indexOf("/studio/creator-meta/"+SENT)>-1){
         var meta=s.indexOf("/creator-meta/")>-1;
-        var body=meta?{ok:true,isSelf:false,isFollowing:false,followers:0,following:0}:{ok:true,creator:{username:"user_",verified:false,titles:[],shorts:[]}};
+        var body=meta?{ok:true,isSelf:false,isFollowing:false,followers:0,following:0}:{ok:true,creator:{username:"user_____",verified:false,titles:[],shorts:[]}};
         return Promise.resolve(new Response(JSON.stringify(body),{status:200,headers:{"Content-Type":"application/json"}}));
       }
     }catch(e){}
     return f0.apply(this,arguments);
   };
-  var INV="<div class='pp-inv' style='text-align:center;padding:56px 24px;color:#9a9aa2'><div style='line-height:0'><span class='material-symbols-rounded' style='font-size:44px;line-height:1'>lock</span></div><h3 style='margin:14px 0 6px;color:#fff;font-size:18px'>This profile is invite-only</h3><div style='font-size:15px'>Picha+ originals don't have a public creator page.</div></div>";
+  var INV="<div class='pp-inv' style='text-align:center;padding:56px 24px;color:#9a9aa2'><div style='line-height:0'><span class='material-symbols-rounded' style='font-size:44px;line-height:1'>lock</span></div><h3 style='margin:14px 0 6px;color:#fff;font-size:18px'>This profile is invite-only</h3></div>";
   function apply(r){
     if(!r||!r.isConnected)return;
     r.classList.add("crdummy");
