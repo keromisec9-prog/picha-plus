@@ -20564,7 +20564,7 @@ window.__ppCrBackKey=function(){
           skL=nx?(nx.id==="bit-vj"?2:3):2;skR=pv?(pv.id==="bit-vj"?2:3):2;
         }
         var sg=document.getElementById("bit-genre");
-        if(sg&&sg.parentElement){tp=Math.max(0,Math.round(sg.parentElement.getBoundingClientRect().bottom));hh=Math.max(200,hh-tp)}
+        if(sg&&sg.parentElement){var pg=document.getElementById("bnCategoriesPage"),pr=pg?pg.getBoundingClientRect():{top:0},pd=pg?(parseFloat(getComputedStyle(pg).paddingTop)||0):0;tp=Math.max(0,Math.round(Math.max(sg.parentElement.getBoundingClientRect().bottom,pr.top+pd)));hh=Math.max(200,hh-tp)}
       }
       B.touch2(ok,tp,hh,skL,skR,"_ppTabGo");
       setTimeout(function(){try{B.touch2(ok,tp,hh,skL,skR,"_ppTabGo")}catch(x){}},30);
