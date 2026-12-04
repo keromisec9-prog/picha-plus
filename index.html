@@ -20514,7 +20514,7 @@ window.__ppCrBackKey=function(){
   function vis(el){return !!(el&&el.getClientRects().length)}
   function blocked(){
     try{
-      if(typeof _navLocked==="function"&&_navLocked())return true;
+      if(typeof _navLockUntil!=="undefined"&&Date.now()<_navLockUntil)return true;
       if(document.querySelector("#infoModal.active,#seriesModal.active,#playerModal.active,#categoryOverlay.active"))return true;
       if(vis(document.getElementById("ppCr"))||vis(document.getElementById("ppZoom")))return true;
       var ps=document.getElementById("ppShareSheet");if(ps&&ps.firstElementChild&&vis(ps))return true;
@@ -20540,8 +20540,8 @@ window.__ppCrBackKey=function(){
     var done=function(){try{window.PichaFeedSwipe.done()}catch(x){}};
     try{
       var i=ORDER.indexOf(cur()),n=i+(dir<0?1:-1);
-      var _bk=false,_nl=false;try{_bk=blocked()}catch(q){}try{_nl=_navLocked()}catch(q){}if(i<0||n<0||n>=ORDER.length||_bk){try{showToast('TABDBG skip i='+i+' n='+n+' blocked='+_bk,'gold')}catch(q){}done();return}
-      bnGo(ORDER[n]);setTimeout(function(){try{var c=document.getElementById('bnCategoriesPage'),r=c?c.getBoundingClientRect():{height:-1};showToast('TABDBG nl='+_nl+' act='+cur()+' cat='+(c?getComputedStyle(c).display:'none')+' h='+Math.round(r.height)+' z='+(c?getComputedStyle(c).zIndex:''),'gold')}catch(q){}},700);
+      if(i<0||n<0||n>=ORDER.length||blocked()){done();return}
+      bnGo(ORDER[n]);
     }catch(x){}
     requestAnimationFrame(function(){setTimeout(done,300)});
   };
