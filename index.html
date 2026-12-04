@@ -19560,7 +19560,7 @@ function open(f){
   forced=(f&&f.__g)?f:null;
   var t=target();if(!t)return;
   var o=$("giftSheet");if(!o)return;
-  $("gsErr").textContent=t.none?"This short has no creator to gift.":"";
+  $("gsErr").textContent=t.none?noneMsg(t):"";
   busy=false;render();
   o.style.display="flex";
   hs={s:history.state,h:location.href};window.__giftOpen=true;
@@ -19573,12 +19573,12 @@ function send(){
   if(busy)return;
   var c=cur(),t=tk(),tg=target();
   if(!t||!tg)return;
-  if(tg.none){$("gsErr").textContent="This short has no creator to gift.";return}
+  if(tg.none){$("gsErr").textContent=noneMsg(tg);return}
   if(bal()<c[2]){close();if(window.openRecharge){window.openRecharge();setTimeout(function(){var r=$("rechargeModal");if(r)r.style.zIndex="100020"},0)}return}
   if(!nonce)nonce="n"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
   busy=true;var s=$("gsSend");s.disabled=true;s.textContent="Sending\u2026";$("gsErr").textContent="";
   var dev="";try{dev=getDeviceId()}catch(e){}
-  var body={giftId:c[0],nonce:nonce};if(tg.titleId)body.titleId=tg.titleId;else body.creator=tg.creator;
+  var body={giftId:c[0],nonce:nonce};/* platform:1 = gift on a creator-less short, see _mpfGiftTarget */if(tg.titleId)body.titleId=tg.titleId;else if(tg.platform)body.platform=1;else body.creator=tg.creator;
   fetch(API+"/gifts/send",{method:"POST",headers:{"Content-Type":"application/json","X-Session-Token":t,"X-Device-Id":dev},body:JSON.stringify(body)})
   .then(function(r){return r.json().catch(function(){return {}})})
   .then(function(d){
@@ -19589,12 +19589,26 @@ function send(){
   .catch(function(){busy=false;s.disabled=false;$("gsErr").textContent="No connection. Tap send again, you won't be charged twice.";render()});
 }
 window.openGiftSheet=function(f){if(!tk()){toast("Sign in to send gifts");return}open(f)};
+// Gift target for the short at index i of the Shorts pager. Returns one of:
+//   {__g:1,titleId:"<n>"}  creator-uploaded title (id contains studiot_<n>)   -> worker pays that title's creator
+//   {__g:1,creator:"<u>"}  creator resolved from the creator cache            -> worker pays that creator
+//   {__g:1,platform:1}     platform-owned short: _mpfNatSid(item) is falsy, so no creator can exist for it
+//                          (the same test that makes the profile swipe open the dummy profile). The gift is
+//                          accepted and the sender's coins are deducted, nobody is paid
+//                          (worker: GIFT_PLATFORM_CREATOR, status 'platform').
+//   {__g:1,none:1,wait:1}  has a short id but its creator has not loaded yet: refuse for now ("try again").
+//                          NEVER treat this as platform, or a real creator would silently lose the gift.
+//   {__g:1,none:1}         unknown/error: refuse ("no creator to gift").
+// Refusals go through noneMsg(). The request body is built in send() and _mpfNatGiftSend().
 window._mpfGiftTarget=function(i){
   try{
     var it=_mpfList[i];
     if(it){var a=[it.id,it.tmdbId,it._titleKey];for(var k=0;k<a.length;k++){var m=/studiot_(\d+)/.exec(String(a[k]||""));if(m)return {__g:1,titleId:m[1]}}}
     var cr=_mpfNatCreator(i);var u=String((cr&&cr.u)||"").replace(/^@/,"").trim();
     if(u)return {__g:1,creator:u};
+    var sid=it?_mpfNatSid(it):null;
+    if(it&&!sid)return {__g:1,platform:1};
+    return {__g:1,none:1,wait:1};
   }catch(e){}
   return {__g:1,none:1};
 };
@@ -19606,6 +19620,9 @@ window.__giftBack=function(){
   try{History.prototype.pushState.call(history,h.s,"",h.h)}catch(x){try{history.pushState(h.s,"",h.h)}catch(y){}}
   return true;
 };
+// Refusal text for a gift target with none:1. wait:1 = the creator is still loading (see _mpfGiftTarget);
+// otherwise the app could not resolve any creator for the short.
+function noneMsg(tg){return tg&&tg.wait?"Loading this creator, try again in a moment.":"This short has no creator to gift."}
 function natPost(o){try{PichaShorts.giftState(JSON.stringify(o))}catch(e){}}
 function natRes(o){try{PichaShorts.giftResult(JSON.stringify(o))}catch(e){}}
 var nGift={};
@@ -19626,7 +19643,7 @@ window._mpfNatGiftOpen=function(i){
   window.__natGiftHs={s:history.state,h:location.href};
   var tg=window._mpfGiftTarget(i);
   if(!tk()){natPost({bal:-1,msg:"Sign in to send gifts"});return}
-  if(tg.none){natPost({bal:bal(),msg:"This short has no creator to gift."});return}
+  if(tg.none){natPost({bal:bal(),msg:noneMsg(tg)});return}
   natPost({bal:bal()});
   try{if(typeof refreshUser==="function")refreshUser()}catch(e){}
   setTimeout(function(){natPost({bal:bal()})},1200);
@@ -19642,13 +19659,13 @@ window._mpfNatGiftBuy=function(){
 window._mpfNatGiftSend=function(i,gid){
   var t=tk(),tg=window._mpfGiftTarget(i),c=G.filter(function(g){return g[0]===gid})[0];
   if(!t){natRes({ok:false,msg:"Sign in to send gifts"});return}
-  if(!c||tg.none){natRes({ok:false,msg:"This short has no creator to gift."});return}
+  if(!c||tg.none){natRes({ok:false,msg:noneMsg(tg)});return}
   if(tg.creator&&myUn&&String(tg.creator).toLowerCase().trim()===myUn){natRes({ok:false,msg:"You cannot gift yourself"});return}
   if(bal()<c[2]){natRes({ok:false,msg:"Not enough coins"});return}
   var key=i+":"+gid;
   if(!nGift[key])nGift[key]="n"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
   var dev="";try{dev=getDeviceId()}catch(e){}
-  var body={giftId:gid,nonce:nGift[key]};if(tg.titleId)body.titleId=tg.titleId;else body.creator=tg.creator;
+  var body={giftId:gid,nonce:nGift[key]};/* platform:1 = gift on a creator-less short, see _mpfGiftTarget */if(tg.titleId)body.titleId=tg.titleId;else if(tg.platform)body.platform=1;else body.creator=tg.creator;
   fetch(API+"/gifts/send",{method:"POST",headers:{"Content-Type":"application/json","X-Session-Token":t,"X-Device-Id":dev},body:JSON.stringify(body)})
   .then(function(r){return r.json().catch(function(){return {}})})
   .then(function(d){
@@ -20315,6 +20332,12 @@ function sched(){if(!q){q=1;requestAnimationFrame(g)}}
 var m=$("infoModal");if(m)new MutationObserver(sched).observe(m,{childList:true,subtree:true});g()})();</script>
 
 <script id="pp-prof-swipe">
+/* SWIPE RIGHT on a creator profile -> back to the shorts pager, only when the profile was opened from the pager.
+   - window.__ppCrFromPager is set when the profile is opened from the pager (wrapper around _mpfNatAct 'profile' below,
+     and _ppPlatProfile in pp-plat-profile) and cleared once #ppCr is gone. Profiles opened elsewhere (e.g. Veejays) are untouched.
+   - On touchstart it tells the native layer (PichaFeedSwipe.touch2) that a swipe is allowed. The native side snapshots the
+     page, slides it away and calls window._ppProfBack, which clicks the profile's own back arrow so history unwinds as usual.
+   - ppCrReady() polls until the profile has rendered, then PichaShorts.profReady() lets the native skeleton fade out. */
 (function(){
   function ppCrReady(){
     var n=0,t=setInterval(function(){
@@ -20373,6 +20396,19 @@ var m=$("infoModal");if(m)new MutationObserver(sched).observe(m,{childList:true,
 @keyframes ppShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
 </style>
 <script id="pp-plat-profile">
+/* DUMMY PROFILE for platform-owned shorts (left swipe on a short that has no creator).
+   - The native pager calls window._ppPlatProfile() (NativeShortsView.ppSwOpenProfile). It opens the REAL profile
+     overlay (#ppCr via window.openCreatorPage) with the sentinel username "__platform__", so the back button,
+     history, z-index and the swipe back (pp-prof-swipe) all keep working. There is no second profile UI to maintain.
+   - The window.fetch wrapper answers that profile's two requests (/studio/creator/__platform__ and
+     /studio/creator-meta/__platform__) locally, so nothing hits the server. Shown handle: "@user_____" (user + 5 underscores).
+   - apply() runs on every re-render of #ppCr. It marks #ppCr as .crdummy, disables Follow, Share, the Movies & Series and
+     About tabs, the avatar and the cover (class pp-dis + aria-disabled, NOT the disabled attribute, so taps still register),
+     and replaces the Shorts pane with a lock + "This profile is invite-only". Product decision: no extra subtitle text.
+   - A window-level capture click handler makes every .pp-dis element shake and show a toast instead of acting. It is on
+     window (not document) so it runs before the page's other capture handlers (e.g. the tab switcher).
+   - ready() waits until the dummy has rendered, then calls PichaShorts.profReady() so the native skeleton fades out.
+   To change the handle or the wording, edit only this script. */
 (function(){
   var SENT="__platform__";
   var f0=window.fetch;
