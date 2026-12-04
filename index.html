@@ -20540,8 +20540,8 @@ window.__ppCrBackKey=function(){
     var done=function(){try{window.PichaFeedSwipe.done()}catch(x){}};
     try{
       var i=ORDER.indexOf(cur()),n=i+(dir<0?1:-1);
-      if(i<0||n<0||n>=ORDER.length||blocked()){done();return}
-      bnGo(ORDER[n]);
+      var _bk=false,_nl=false;try{_bk=blocked()}catch(q){}try{_nl=_navLocked()}catch(q){}if(i<0||n<0||n>=ORDER.length||_bk){try{showToast('TABDBG skip i='+i+' n='+n+' blocked='+_bk,'gold')}catch(q){}done();return}
+      bnGo(ORDER[n]);setTimeout(function(){try{var c=document.getElementById('bnCategoriesPage'),r=c?c.getBoundingClientRect():{height:-1};showToast('TABDBG nl='+_nl+' act='+cur()+' cat='+(c?getComputedStyle(c).display:'none')+' h='+Math.round(r.height)+' z='+(c?getComputedStyle(c).zIndex:''),'gold')}catch(q){}},700);
     }catch(x){}
     requestAnimationFrame(function(){setTimeout(done,300)});
   };
