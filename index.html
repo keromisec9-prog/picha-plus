@@ -20115,19 +20115,36 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
     }
     requestAnimationFrame(frame);
   }
+  function natVerdict(e){
+    try{
+      var B=window.PichaFeedSwipe;if(!B||!P)return;
+      var ok=false,top=0,hh=0;
+      if(!busy&&e.touches.length===1){
+        var el=e.target;
+        if(!(el&&el.closest&&el.closest("input,textarea,select,[id^='mpfSeekWrap_']"))&&!hScroll(el,P)&&cur()===0){
+          var nv=document.getElementById("bottomNav"),c=paneOf(0);
+          var sc=P.scrollTop,pad=parseFloat(getComputedStyle(P).paddingTop)||0;
+          top=P.getBoundingClientRect().top+Math.max(c.offsetTop,sc+pad)-sc;
+          hh=Math.max(200,innerHeight-(nv?nv.offsetHeight:58)-top);
+          ok=true;
+        }
+      }
+      B.touch(ok,top,hh);
+    }catch(x){}
+  }
   function bind(){
     var p=document.getElementById("bnForYouPage");
     if(!p||p.__ppFy)return;
     p.__ppFy=1;P=p;
     p.addEventListener("touchstart",function(e){
-      if(busy||e.touches.length!==1){st=null;return}
+      natVerdict(e);if(busy||e.touches.length!==1){st=null;return}
       var t=e.touches[0];
       if(t.clientX<24||t.clientX>window.innerWidth-24){st=null;return}
       var el=e.target;
       if(el&&el.closest&&el.closest("input,textarea,select,[id^='mpfSeekWrap_']")){st=null;return}
       if(hScroll(el,p)){st=null;return}
       var i=cur();
-      if(i<0){st=null;return}
+      if(i<0){st=null;return}if(i===0&&window.PichaFeedSwipe){st=null;return}
       var nv=document.getElementById("bottomNav");
       st={x:t.clientX,y:t.clientY,i:i,mode:0,dx:0,lx:t.clientX,lt:performance.now(),v:0,peek:-1,sk:null,W:p.clientWidth,pad:parseFloat(getComputedStyle(p).paddingTop)||0,cTop:paneOf(i).offsetTop,sc:p.scrollTop,pTop:p.getBoundingClientRect().top,navH:nv?nv.offsetHeight:58};
     },{passive:true,capture:true});
@@ -20231,6 +20248,12 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
     window.__ppFyDefer=null;
     if(left){requestAnimationFrame(function(){rm(sk)})}
     setTimeout(function(){rm(sk)},6000);
+  };
+  window._ppNatFeedGo=function(){
+    window.__ppFyDefer=null;
+    try{if(P&&P.scrollTop>0)P.scrollTop=0}catch(e){}
+    try{fyTab("shorts")}catch(e){}
+    requestAnimationFrame(function(){setTimeout(function(){try{window.PichaFeedSwipe.done()}catch(e){}},300)});
   };
   var lastSkin=null;
   setInterval(function(){
