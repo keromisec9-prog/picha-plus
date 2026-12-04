@@ -20267,7 +20267,7 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
     sk.id="ppFySk";
     sk.innerHTML=feedHTML();
     var nv0=document.getElementById("bottomNav"),top0=c.offsetTop,vt=P.getBoundingClientRect().top,sc0=P.scrollTop;
-    var h0=Math.max(200,innerHeight-(nv0?nv0.offsetHeight:58)-(vt+top0-sc0));
+    var h0=Math.max(200,(nv0&&nv0.offsetHeight&&nv0.getBoundingClientRect().top>0?Math.min(innerHeight,nv0.getBoundingClientRect().top):innerHeight)-(vt+top0-sc0));
     sk.style.cssText="position:absolute;left:0;right:0;top:"+top0+"px;height:"+h0+"px;overflow:hidden";
     P.appendChild(sk);
     window.__ppFySk=sk;
