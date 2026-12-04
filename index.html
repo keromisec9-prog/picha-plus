@@ -20365,5 +20365,89 @@ var m=$("infoModal");if(m)new MutationObserver(sched).observe(m,{childList:true,
   };
 })();
 </script>
+<style id="pp-plat-css">
+#ppCr.crdummy .pp-dis{opacity:.45;cursor:default}
+#ppCr.crdummy .crf.pp-dis{background:#3a3a3a;color:#aaa;border-color:#3a3a3a}
+#ppCr.crdummy .crc.pp-dis,#ppCr.crdummy .cra.pp-dis{opacity:1}
+.pp-shake{animation:ppShake .32s}
+@keyframes ppShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+</style>
+<script id="pp-plat-profile">
+(function(){
+  var SENT="__platform__";
+  var f0=window.fetch;
+  window.fetch=function(u,o){
+    try{
+      var s=typeof u==="string"?u:((u&&u.url)||"");
+      if(s.indexOf("/studio/creator/"+SENT)>-1||s.indexOf("/studio/creator-meta/"+SENT)>-1){
+        var meta=s.indexOf("/creator-meta/")>-1;
+        var body=meta?{ok:true,isSelf:false,isFollowing:false,followers:0,following:0}:{ok:true,creator:{username:"user_",verified:false,titles:[],shorts:[]}};
+        return Promise.resolve(new Response(JSON.stringify(body),{status:200,headers:{"Content-Type":"application/json"}}));
+      }
+    }catch(e){}
+    return f0.apply(this,arguments);
+  };
+  var INV="<div class='pp-inv' style='text-align:center;padding:56px 24px;color:#9a9aa2'><div style='line-height:0'><span class='material-symbols-rounded' style='font-size:44px;line-height:1'>lock</span></div><h3 style='margin:14px 0 6px;color:#fff;font-size:18px'>This profile is invite-only</h3><div style='font-size:15px'>Picha+ originals don't have a public creator page.</div></div>";
+  function apply(r){
+    if(!r||!r.isConnected)return;
+    r.classList.add("crdummy");
+    var els=r.querySelectorAll('[data-a="fol"],[data-a="share"],.crtabs button[data-k="mv"],.crtabs button[data-k="ab"],.cra,.crc');
+    for(var i=0;i<els.length;i++){
+      var e=els[i];
+      if(!e.classList.contains("pp-dis")){e.classList.add("pp-dis");e.setAttribute("aria-disabled","true")}
+    }
+    var sh=document.getElementById("crp-sh");
+    if(sh&&!sh.querySelector(".pp-inv"))sh.innerHTML=INV;
+  }
+  function watch(){
+    var n=0,t=setInterval(function(){
+      n++;
+      var r=document.getElementById("ppCr");
+      if(r){
+        clearInterval(t);
+        apply(r);
+        new MutationObserver(function(){apply(r)}).observe(r,{childList:true,subtree:true});
+      }else if(n>20)clearInterval(t);
+    },50);
+  }
+  function ready(){
+    var n=0,t=setInterval(function(){
+      n++;
+      var r=document.getElementById("ppCr");
+      var ok=!!(r&&r.querySelector(".crbody")&&r.querySelector(".pp-inv"));
+      if(ok||n>100){
+        clearInterval(t);
+        if(ok)requestAnimationFrame(function(){requestAnimationFrame(function(){try{PichaShorts.profReady()}catch(x){}})});
+      }
+    },50);
+  }
+  window._ppPlatProfile=function(){
+    window.__ppCrFromPager=true;
+    try{window.openCreatorPage(SENT)}catch(e){}
+    watch();ready();
+  };
+  var tt;
+  function toast(m){
+    var t=document.getElementById("ppPlatToast");
+    if(!t){
+      t=document.createElement("div");t.id="ppPlatToast";
+      t.style.cssText="position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translateX(-50%);background:rgba(40,40,40,.96);color:#fff;font:600 14px system-ui,sans-serif;padding:10px 18px;border-radius:999px;z-index:2147483000;pointer-events:none;opacity:0;transition:opacity .15s;white-space:nowrap";
+      document.body.appendChild(t);
+    }
+    t.textContent=m;t.style.opacity="1";
+    clearTimeout(tt);tt=setTimeout(function(){t.style.opacity="0"},1800);
+  }
+  function shake(el){
+    el.classList.remove("pp-shake");void el.offsetWidth;el.classList.add("pp-shake");
+    setTimeout(function(){el.classList.remove("pp-shake")},360);
+  }
+  window.addEventListener("click",function(e){
+    var t=e.target,d=(t&&t.closest)?t.closest("#ppCr.crdummy .pp-dis"):null;
+    if(!d)return;
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    shake(d);toast("This profile is invite-only");
+  },true);
+})();
+</script>
 </body>
 </html>
