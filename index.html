@@ -19702,7 +19702,7 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
 <style id="pp-cat-scroll">#bnCategoriesPage .bn-tabs-row{position:relative!important}</style>
 <script id="pp-bnav-hide">
 (function(){
-  var nav=null,hidden=false,lastY=0,lockUntil=0;
+  var nav=null,hidden=false,lastY=0,lockUntil=0,navH=0,resync=false;
   function y(){return window.pageYOffset||document.documentElement.scrollTop||0}
   function getNav(){
     if(!nav||!nav.isConnected){
@@ -19715,13 +19715,15 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
     var n=getNav();
     if(!n||v===hidden)return;
     hidden=v;
-    n.style.transform=v?"translateY("+(n.offsetHeight+40)+"px)":"";
+    if(!navH)navH=n.offsetHeight;
+    n.style.transform=v?"translateY("+(navH+40)+"px)":"";
   }
-  function lock(){lockUntil=Date.now()+350;lastY=y()}
+  function lock(){lockUntil=Date.now()+350;resync=true;navH=0}
   lastY=y();
   window.addEventListener("scroll",function(){
     var c=y(),d=c-lastY;
     lastY=c;
+    if(resync){resync=false;return}
     if(c<=0){set(false);return}
     if(Date.now()<lockUntil)return;
     if(Math.abs(d)<3)return;
@@ -19877,12 +19879,13 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
     };
   }
   function mountPeek(s,ni){
-    var inc=lst(ni),c=lst(s.i);
+    var inc=lst(ni),c=lst(s.i),topPx=Math.max(c.offsetTop,P.scrollTop);
+    s.flowTop=c.offsetTop;
     if(ORDER[ni]==="vj")skel(inc);
     inc.style.display="block";
     inc.style.position="absolute";
     inc.style.left="0";inc.style.right="0";
-    inc.style.top=Math.max(c.offsetTop,P.scrollTop)+"px";
+    inc.style.top=topPx+"px";
     inc.style.willChange="transform";
     s.peek=ni;
   }
@@ -19899,11 +19902,11 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
     function finish(){
       if(done)return;done=true;
       anims.forEach(function(a){try{a.cancel()}catch(e){}});
+      if(P.scrollTop>(s.flowTop||0))P.scrollTop=s.flowTop||0;
       reset(c);reset(inc);
       window.__ppVjDefer=(ORDER[ni]==="vj");
       bnInnerTab(ORDER[ni]);
       window.__ppVjDefer=false;
-      if(P.scrollTop>inc.offsetTop)P.scrollTop=inc.offsetTop;
       busy=false;
     }
     try{
@@ -20055,11 +20058,10 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
     sk.id="ppFySk";
     sk.className=ni===1?"sh":"";
     sk.innerHTML=ni===1?shortsHTML():feedHTML();
-    var pad=parseFloat(getComputedStyle(P).paddingTop)||0;
-    var top=Math.max(c.offsetTop,P.scrollTop+pad);
-    sk.style.cssText="position:absolute;left:0;right:0;top:"+top+"px;overflow:hidden;will-change:transform";
+    var top=Math.max(s.cTop,s.sc+s.pad);
+    var hh=Math.max(200,innerHeight-s.navH-(s.pTop+top-s.sc));
+    sk.style.cssText="position:absolute;left:0;right:0;top:"+top+"px;height:"+hh+"px;overflow:hidden;will-change:transform";
     P.appendChild(sk);
-    fit(sk);
     s.sk=sk;s.peek=ni;
   }
   function go(s,ni,dx,vel){
@@ -20075,16 +20077,16 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
     function finish(){
       if(done)return;done=true;
       anims.forEach(function(a){try{a.cancel()}catch(e){}});
-      resetT(c);
+      if(ORDER[ni]==="shorts"&&P.scrollTop>0)P.scrollTop=0;
       sk.style.transform="";sk.style.willChange="";
+      sk.style.top=s.cTop+"px";
+      sk.style.height=Math.max(200,innerHeight-s.navH-(s.pTop+s.cTop))+"px";
+      resetT(c);
       window.__ppFySk=sk;
       window.__ppFyDefer=ORDER[ni];
       try{fyTab(ORDER[ni])}catch(e){}
       var left=window.__ppFyDefer;
       window.__ppFyDefer=null;
-      if(ORDER[ni]==="shorts")P.scrollTop=0;
-      var np=paneOf(ni);
-      if(np){sk.style.top=np.offsetTop+"px";fit(sk)}
       busy=false;
       if(left){requestAnimationFrame(function(){rm(sk)})}
       setTimeout(function(){rm(sk)},6000);
@@ -20126,7 +20128,8 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
       if(hScroll(el,p)){st=null;return}
       var i=cur();
       if(i<0){st=null;return}
-      st={x:t.clientX,y:t.clientY,i:i,mode:0,dx:0,lx:t.clientX,lt:performance.now(),v:0,peek:-1,sk:null,W:p.clientWidth};
+      var nv=document.getElementById("bottomNav");
+      st={x:t.clientX,y:t.clientY,i:i,mode:0,dx:0,lx:t.clientX,lt:performance.now(),v:0,peek:-1,sk:null,W:p.clientWidth,pad:parseFloat(getComputedStyle(p).paddingTop)||0,cTop:paneOf(i).offsetTop,sc:p.scrollTop,pTop:p.getBoundingClientRect().top,navH:nv?nv.offsetHeight:58};
     },{passive:true,capture:true});
     p.addEventListener("touchmove",function(e){
       if(!st||busy)return;
@@ -20217,16 +20220,15 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
     var sk=document.createElement("div");
     sk.id="ppFySk";
     sk.innerHTML=feedHTML();
-    sk.style.cssText="position:absolute;left:0;right:0;top:"+c.offsetTop+"px;overflow:hidden";
+    var nv0=document.getElementById("bottomNav"),top0=c.offsetTop,vt=P.getBoundingClientRect().top,sc0=P.scrollTop;
+    var h0=Math.max(200,innerHeight-(nv0?nv0.offsetHeight:58)-(vt+top0-sc0));
+    sk.style.cssText="position:absolute;left:0;right:0;top:"+top0+"px;height:"+h0+"px;overflow:hidden";
     P.appendChild(sk);
-    fit(sk);
     window.__ppFySk=sk;
     window.__ppFyDefer="feed";
     try{fyTab("feed")}catch(e){}
     var left=window.__ppFyDefer;
     window.__ppFyDefer=null;
-    var np=paneOf(0);
-    if(np){sk.style.top=np.offsetTop+"px";fit(sk)}
     if(left){requestAnimationFrame(function(){rm(sk)})}
     setTimeout(function(){rm(sk)},6000);
   };
@@ -20350,6 +20352,7 @@ var m=$("infoModal");if(m)new MutationObserver(sched).observe(m,{childList:true,
     mk("Copy",copy);
     mk("Clear",function(b){lines=[];blocks=[];log("cleared");render();flash(b,"Cleared")});
     mk("Close",function(){setOpen(false)});
+    mk("Nodes",nodes);
     mk("Off",off);
     pre=document.createElement("div");
     pre.style.cssText="flex:1;overflow:auto;padding:6px 8px;font:10px/1.4 monospace;color:#7CFFB2;white-space:pre-wrap;word-break:break-all;-webkit-user-select:text;user-select:text";
@@ -20364,6 +20367,39 @@ var m=$("infoModal");if(m)new MutationObserver(sched).observe(m,{childList:true,
     if(btn&&btn.parentNode)btn.parentNode.removeChild(btn);
     if(panel&&panel.parentNode)panel.parentNode.removeChild(panel);
     btn=panel=pre=null;
+  }
+  function nodes(){
+    var all=document.getElementsByTagName("*").length,ch=document.body.children;
+    function vis(el){try{return getComputedStyle(el).display==="none"?"hidden":"shown"}catch(e){return "?"}}
+    function rank(list){
+      var r=[];
+      for(var k=0;k<list.length;k++){var m=list[k].getElementsByTagName("*").length;if(m>=40)r.push([m,list[k]])}
+      r.sort(function(a,b){return b[0]-a[0]});
+      return r;
+    }
+    function fmt(r){return r.slice(0,8).map(function(x){return desc(x[1])+"="+x[0]+"("+vis(x[1])+")"}).join("  ")}
+    var t1=rank(ch);
+    log("nodes total "+all+" :: "+fmt(t1));
+    if(t1.length)log("inside "+desc(t1[0][1])+" :: "+fmt(rank(t1[0][1].children)));
+  }
+  function wrapTimers(){
+    if(window.__ppTW)return;
+    window.__ppTW=1;
+    var sT=window.setTimeout,sI=window.setInterval,rI=window.requestIdleCallback;
+    function snip(f){try{return String(f).replace(/\s+/g," ").slice(0,110)}catch(e){return "?"}}
+    function mk(kind,f){
+      if(typeof f!=="function")return f;
+      var site="";
+      try{site=(new Error().stack||"").split("\n").slice(3,5).join(" ").replace(/https?:\/\/[^\s)]*?\//g,"").replace(/\s+/g," ").trim().slice(0,150)}catch(e){}
+      return function(){
+        var a=performance.now();
+        try{return f.apply(this,arguments)}
+        finally{var d=performance.now()-a;if(d>=25&&enabled)log("slow "+kind+" "+Math.round(d)+"ms :: "+snip(f)+" @ "+site)}
+      };
+    }
+    window.setTimeout=function(f){var a=arguments;a[0]=mk("timeout",f);return sT.apply(this,a)};
+    window.setInterval=function(f){var a=arguments;a[0]=mk("interval",f);return sI.apply(this,a)};
+    if(rI)window.requestIdleCallback=function(f,o){return rI.call(window,mk("idle",f),o)};
   }
   function inUi(el){return !!((panel&&panel.contains(el))||(btn&&btn.contains(el)))}
   function loop(now){
@@ -20458,6 +20494,7 @@ var m=$("infoModal");if(m)new MutationObserver(sched).observe(m,{childList:true,
         log("note: no frame-level detail on this WebView, long tasks only");
       }catch(e){log("note: no performance observers available")}
     }
+    wrapTimers();
     wrapAll();
     setTimeout(wrapAll,1500);setTimeout(wrapAll,5000);setTimeout(wrapAll,12000);
   }
