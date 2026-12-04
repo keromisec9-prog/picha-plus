@@ -20314,5 +20314,42 @@ want.forEach(function(n){grp.appendChild(n)})}
 function sched(){if(!q){q=1;requestAnimationFrame(g)}}
 var m=$("infoModal");if(m)new MutationObserver(sched).observe(m,{childList:true,subtree:true});g()})();</script>
 
+<script id="pp-prof-swipe">
+(function(){
+  var a0=window._mpfNatAct;
+  if(typeof a0==="function"&&!a0.__ppProf){
+    var w=function(a){if(a==="profile")window.__ppCrFromPager=true;return a0.apply(this,arguments)};
+    w.__ppProf=1;window._mpfNatAct=w;
+  }
+  function hs(el,root){
+    while(el&&el!==root&&el.nodeType===1){
+      if(el.scrollWidth>el.clientWidth+2&&el.scrollLeft>0){var ox=getComputedStyle(el).overflowX;if(ox==="auto"||ox==="scroll")return true}
+      el=el.parentElement;
+    }
+    return false;
+  }
+  document.addEventListener("touchstart",function(e){
+    try{
+      var B=window.PichaFeedSwipe;if(!B||!B.touch2)return;
+      var root=document.getElementById("ppCr");
+      if(!root){window.__ppCrFromPager=false;return}
+      if(!window.__ppCrFromPager)return;
+      var el=e.target;
+      var ok=e.touches.length===1&&!!el&&!!el.closest&&root.contains(el)&&!el.closest("input,textarea,select")&&!hs(el,root);
+      var hh=innerHeight;
+      B.touch2(ok,0,hh,0,1,"_ppProfBack");
+      setTimeout(function(){try{B.touch2(ok,0,hh,0,1,"_ppProfBack")}catch(x){}},30);
+    }catch(x){}
+  },{capture:false,passive:true});
+  window._ppProfBack=function(){
+    var done=function(){try{window.PichaFeedSwipe.done()}catch(x){}};
+    window.__ppCrFromPager=false;
+    var b=document.querySelector('#ppCr [data-a="back"]');
+    if(!b){done();return}
+    try{b.click()}catch(x){}
+    setTimeout(done,450);
+  };
+})();
+</script>
 </body>
 </html>
