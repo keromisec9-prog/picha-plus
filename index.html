@@ -12268,6 +12268,19 @@ function _faHeal() {
   } catch (e) {}
 }
 document.addEventListener('scroll', _faHeal, { capture: true, passive: true });
+/*ppFaGate*/
+try {
+  new MutationObserver(function (l) {
+    var add = false, rem = false;
+    for (var i = 0; i < l.length; i++) {
+      var an = l[i].addedNodes, rn = l[i].removedNodes, j;
+      for (j = 0; j < an.length; j++) if (an[j] && (an[j].id === 'ppCr' || an[j].id === 'ppZoom')) add = true;
+      for (j = 0; j < rn.length; j++) if (rn[j] && (rn[j].id === 'ppCr' || rn[j].id === 'ppZoom')) rem = true;
+    }
+    if (add) { try { _faPause(); } catch (e) {} }
+    else if (rem) setTimeout(function () { try { if (!_faBlocked()) { _faResume(); _faHealAt = 0; _faHeal(); } } catch (e) {} }, 400);
+  }).observe(document.body, { childList: true });
+} catch (e) {}
 try {
   new MutationObserver(function (l) {
     for (var i = 0; i < l.length; i++) {
