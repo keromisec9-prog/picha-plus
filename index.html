@@ -18542,6 +18542,7 @@ window._mpfWatchFull=function(idx){
       var g=geo(),cs=document.querySelectorAll("#ffList .ff-c"),el=pos&&cs[+pos[0]];
       if(p&&g&&el)p.scrollTop+=el.getBoundingClientRect().top-(g.top-(+pos[1]||0));
     }catch(e){}
+    try{_ppNfPrev.reset()}catch(e){}
     F.hide();
     try{_faResume()}catch(e){}
   }
@@ -18573,6 +18574,73 @@ window._fyFeedShow = function(){ var _g = document.getElementById("fyGrid"); if 
     build(rr || !st.list.length);
   };
 })();</script>
+<script id="pp-nf-prev">
+(function(){
+  var vis={},cur=-1,gen=0,st=0,tried={};
+  function net(){try{return _faNetOk()}catch(e){return true}}
+  function cardAt(p){var c=document.querySelectorAll('#ffList .ff-c')[p];return c&&c.querySelector('.ff-t[data-preview-id]')}
+  function epc(){return (typeof _fySeriesEpCycle==='number')?_fySeriesEpCycle:0}
+  function keyOf(el){var id=el.dataset.previewId;return el.dataset.tv==='1'?id+'_ep'+epc():id}
+  function ok(el){
+    try{if(el.dataset.tv==='1'&&!_seriesEpisodesArrFor(el.dataset.previewId).length)return false}catch(e){}
+    var id=el.dataset.previewId;return !_faDone[id]&&!_faNoClip[id];
+  }
+  function pick(){
+    var b=-1,br=0;
+    for(var k in vis){var r=vis[k],el=cardAt(+k);if(el&&r>=0.6&&r>br&&ok(el)){br=r;b=+k}}
+    return b;
+  }
+  function stop(){gen++;if(cur>=0){cur=-1;try{PichaFeed.pvStop()}catch(e){}}}
+  function ev(){
+    if(!window._ppNfOn||document.hidden||!net()){stop();return}
+    var b=pick();
+    if(b>=0){if(b!==cur)play(b);return}
+    if(cur>=0&&!(vis[cur]>=0.6))stop();
+  }
+  function fail(p){
+    var el=cardAt(p);if(!el||cur!==p)return;
+    var id=el.dataset.previewId;delete _previewCache[keyOf(el)];
+    if(!tried[id]){tried[id]=1;play(p)}else{_faNoClip[id]=1;stop();ev()}
+  }
+  async function play(p){
+    var el=cardAt(p);if(!el)return;
+    stop();
+    var g=gen,id=el.dataset.previewId,tv=el.dataset.tv==='1',key=keyOf(el);
+    cur=p;
+    try{
+      var url=_previewCache[key];
+      if(!url){
+        var res=await fetch(tv?(API+'/episode-preview?seriesId='+id+'&ep='+epc()):(API+'/preview?id='+id),{headers:{'X-Session-Token':session.token,'X-Device-Id':getDeviceId()}});
+        if(g!==gen)return;
+        var d=await res.json();
+        if(g!==gen)return;
+        if(!d.url)throw new Error('no url');
+        url=d.url;_previewCache[key]=url;
+      }
+      if(url.indexOf('#pvclip')<0){_faNoClip[id]=1;cur=-1;ev();return}
+      PichaFeed.pvPlay(p,url,_fyPreviewMuted?1:0);
+    }catch(e){if(g!==gen)return;fail(p)}
+  }
+  function ended(p){
+    if(cur!==p)return;
+    var el=cardAt(p);if(el)_faDone[el.dataset.previewId]=1;
+    var n=pick();if(n>=0){play(n);return}
+    if(window._ppNfOn&&!document.hidden&&vis[p]>=0.6){try{PichaFeed.pvReplay()}catch(e){}}else stop();
+  }
+  window._ppNfPrev={
+    vis:function(a){vis={};for(var i=0;i<a.length;i++)vis[a[i][0]]=a[i][1];clearTimeout(st);st=setTimeout(ev,400)},
+    ended:ended,err:fail,
+    miss:function(){cur=-1;clearTimeout(st);st=setTimeout(ev,400)},
+    reset:function(){vis={};stop()},
+    stop:stop,
+    mute:function(){
+      try{setPreviewSoundPref(_fyPreviewMuted)}catch(e){}
+      setTimeout(function(){try{PichaFeed.pvMute(_fyPreviewMuted?1:0)}catch(e){}},50);
+    }
+  };
+  document.addEventListener('visibilitychange',function(){if(document.hidden)stop();else{clearTimeout(st);st=setTimeout(ev,400)}});
+})();
+</script>
 <script id="mpf-fol">(function(){
   if (window._mpfFolSet) return;
   var API_ = (typeof API !== "undefined") ? API : "https://api.mypicha.uk";
