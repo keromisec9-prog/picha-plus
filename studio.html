@@ -1222,6 +1222,20 @@ function openEarn(){
     if(has){d.closed.forEach(function(m){var r=earnMk('div','ov-row');r.appendChild(earnMk('span',null,m.month+' \u00b7 '+earnDur(m.secs)));r.appendChild(earnMk('b',null,earnUgx(m.amount)));sc.appendChild(r)})}
     else sc.appendChild(earnMk('div','ov-row')).appendChild(earnMk('span',null,'No completed reporting periods yet.'));
     earnWithdraw(sc,d);box.appendChild(sc);
+    api('/studio/gifts').then(function(r){
+      var g=r.body||{};if(!g.ok)return;
+      var p=g.pending||{},st2=g.settled||{};
+      var gc=earnMk('div','ov-card');
+      var gt=earnMk('div','ov-top');
+      gt.appendChild(ovLbl('ov-h','bank','Gifts'));
+      gc.appendChild(gt);
+      gc.appendChild(earnMk('div','ov-big',earnUgx((p.ugx||0)+(st2.ugx||0))));
+      gc.appendChild(earnMk('div','sub','Total from gifts \u00b7 '+((p.count||0)+(st2.count||0))+' gifts'));
+      var r1=earnMk('div','ov-row');r1.appendChild(earnMk('span',null,'Provisional, settles after '+(g.holdDays||7)+' days \u00b7 '+(p.count||0)));r1.appendChild(earnMk('b',null,earnUgx(p.ugx||0)));gc.appendChild(r1);
+      var r2=earnMk('div','ov-row');r2.appendChild(earnMk('span',null,'Settled \u00b7 '+(st2.count||0)));r2.appendChild(earnMk('b',null,earnUgx(st2.ugx||0)));gc.appendChild(r2);
+      (g.recent||[]).slice(0,10).forEach(function(x){var rr=earnMk('div','ov-row');rr.appendChild(earnMk('span',null,x.gift+' \u00b7 '+x.coins+' coins'));rr.appendChild(earnMk('b',null,earnUgx(x.ugx)));gc.appendChild(rr)});
+      box.appendChild(gc);
+    }).catch(function(){});
   }).catch(function(){box.textContent='';box.appendChild(earnMk('p','sub','Could not load your overview.'))});
 }
 function api(path,opt){
