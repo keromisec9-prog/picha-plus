@@ -18523,7 +18523,7 @@ window._mpfWatchFull=function(idx){
     var p=P(),box=$("fyFeed");if(!p||!box)return null;
     var ch=box.querySelector("[data-c]"),top=(ch&&ch.parentElement)?ch.parentElement.getBoundingClientRect().bottom:p.getBoundingClientRect().top;
     top+=(window.PP_FEED_STYLE&&window.PP_FEED_STYLE.topAdj)||0;
-    var nv=$("bottomNav"),nt=nv?nv.getBoundingClientRect().top:innerHeight;
+    var nv=$("bottomNav"),nt=nv?nv.getBoundingClientRect().top:innerHeight;if(nt>0&&nt<innerHeight-20){window._ppNfNt=nt;window._ppNfIh=innerHeight}else if(window._ppNfNt&&window._ppNfIh===innerHeight)nt=window._ppNfNt;
     var pr=p.getBoundingClientRect().top,hd=(p.scrollTop<=2&&top-pr>0&&top-pr<500)?Math.round(top-pr):0;
     return{top:top,h:Math.min(innerHeight,nt>0?nt:innerHeight)-top,hd:hd};
   }
