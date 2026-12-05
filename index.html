@@ -5270,6 +5270,8 @@ function goHero(index) {
 
 function startHeroRotation() {
   heroTimer = setInterval(() => {
+    var _fy = document.getElementById('bnForYouPage');
+    if (document.hidden || (_fy && _fy.style.display === 'block')) return;
     updateHero((heroIndex + 1) % heroItems.length);
   }, 6000);
 }
@@ -6428,7 +6430,7 @@ function _dlPoll() {
       Object.keys(_nd).some(k => _nd[k].status !== 'done' && _nd[k].status !== 'failed');
     const _sig = _dlRegistry.map(d => d.dmId || '').join(',');
     const _t = Date.now();
-    if (!_busy && window._dlIdleSig === _sig && _t - (window._dlIdleAt || 0) < 5000) return;
+    if (!_busy && window._dlIdleSig === _sig && _t - (window._dlIdleAt || 0) < 15000) return;
     window._dlIdleSig = _sig; window._dlIdleAt = _t;
   }
   let arr;
@@ -19145,13 +19147,15 @@ window._fyFeedShow = function(){ var _g = document.getElementById("fyGrid"); if 
     if (sp && sp.style.display !== 'none') return sp;
     return null;
   }
+  var _ovAt = 0, _ovV = false;
+  function ovOpen() { var t = Date.now(); if (t - _ovAt > 800) { _ovAt = t; _ovV = !!document.querySelector(OV); } return _ovV; }
   function upd() {
     raf = 0;
     var pg = ctxPage(), show = false;
     if (pg) {
       var y = pg.scrollTop;
       if (pg.id !== 'bnForYouPage') y = Math.max(y, window.scrollY || 0);
-      show = y > window.innerHeight * 1.2 && !document.querySelector(OV);
+      show = y > window.innerHeight * 1.2 && !ovOpen();
     }
     if (show !== lastOn) { lastOn = show; b.classList.toggle('on', show); }
   }
