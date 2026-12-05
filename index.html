@@ -18538,7 +18538,7 @@ window._mpfWatchFull=function(idx){
   function activate(g){
     var was=on;on=1;
     var key=Math.round(g.top)+","+Math.round(g.h);
-    var H=g.hd||0;
+    var H=0;
     if(!was||key!==gk){gk=key;if(F.head)F.head(H);F.show(g.top-H,g.h+H,bgc())}
     if(!was){try{_faPause()}catch(e){}}
   }
