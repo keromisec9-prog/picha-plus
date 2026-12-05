@@ -12268,6 +12268,20 @@ function _faHeal() {
   } catch (e) {}
 }
 document.addEventListener('scroll', _faHeal, { capture: true, passive: true });
+try {
+  new MutationObserver(function (l) {
+    for (var i = 0; i < l.length; i++) {
+      var r = l[i].removedNodes;
+      for (var j = 0; j < r.length; j++) {
+        var n = r[j];
+        if (n && (n.id === 'ppCr' || n.id === 'ppZoom')) {
+          setTimeout(function () { try { if (!_faBlocked()) { _faResume(); _faHealAt = 0; _faHeal(); } } catch (e) {} }, 400);
+          return;
+        }
+      }
+    }
+  }).observe(document.body, { childList: true });
+} catch (e) {}
 function _faEval() {
   if (_faPaused && !_faBlocked()) _faPaused = false;
   if (_faPaused || !_faNetOk()) { _faHide(); return; }
