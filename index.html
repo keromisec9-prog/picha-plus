@@ -14094,7 +14094,9 @@ function _mpfNatUrl(idx, item, url) { try { PichaShorts.setUrl(idx, String(item.
       if (cs.display === 'none' || cs.visibility === 'hidden' || cs.position !== 'fixed') continue;
       var z = parseInt(cs.zIndex, 10); if (z > m && z < 2147000000) m = z;
     }
-    el.style.setProperty('z-index', String(m + 1), 'important');
+    var cr = document.getElementById('ppCr');
+    if (cr && cr !== el) { var ccs = getComputedStyle(cr); if (ccs.display !== 'none' && ccs.visibility !== 'hidden') { var cz = parseInt(ccs.zIndex, 10); if (cz > m) m = cz; } }
+    el.style.setProperty('z-index', String(Math.min(m + 1, 2147483647)), 'important');
   }
   function isOv(el) {
     var t = el.tagName; if (t === 'SCRIPT' || t === 'STYLE' || t === 'LINK') return false;
