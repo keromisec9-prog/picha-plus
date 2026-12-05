@@ -18496,8 +18496,8 @@ window._mpfWatchFull=function(idx){
     var sid="";try{sid=_mpfNatSid(it)||""}catch(e){}
     var cr=null;if(sid){try{cr=_mpfNatCr[sid]||null;if(_mpfNatCr[sid]===undefined)_mpfNatFetchCr(sid)}catch(e){}}
     var meta=(cr&&cr.u)?["@"+cr.u,ym].filter(Boolean).join(" \u00b7 "):[it._vj,ym].filter(Boolean).join(" \u00b7 ");
-    var o={i:img(it),b:tv?epLabel(it):(rtLabel(it._runtime)||"MOVIE"),n:it.title||it.name||"",m:meta,p:pct,l:locked?1:0,t:ini((cr&&cr.u)?cr.u:(it._vj||it.title||it.name))};
-    if(it._fpAfter){if(!it._fpP){var pk=null;try{pk=window._ppFpPicks&&window._ppFpPicks()}catch(e){}if(pk&&pk.length)it._fpP=pk.map(function(p){return{u:String(p.username).toLowerCase(),n:p.displayName||p.username,a:p.avatarUrl||"",t:p.titles|0,d:(p._done||p.following)?1:0,s:p.isSelf?1:0}})}if(it._fpP)o.f=it._fpP}
+    var o={i:img(it),b:tv?epLabel(it):(rtLabel(it._runtime)||"MOVIE"),n:it.title||it.name||"",m:meta,p:pct,l:locked?1:0,t:(cr&&cr.u&&!cr.av)?ini(cr.u):"",a:(cr&&cr.av)?cr.av:((cr&&cr.u)?"":(it._customPoster||(it.poster_path?TMDB_IMG+"w154"+it.poster_path:"")||""))};
+    if(it._fpAfter){if(!it._fpP){var pk=null;try{pk=window._ppFpPicks&&window._ppFpPicks()}catch(e){}if(pk&&pk.length)it._fpP=pk.map(function(p){return{u:String(p.username).toLowerCase(),n:p.displayName||p.username,a:p.avatarUrl||"",t:p.titles|0,d:(p._done||p.following)?1:0,s:p.isSelf?1:0,v:p.verified?1:0,fl:(function(){var q=Number(p.fans)||0;try{return _fpNum(q)+" follower"+(q!==1?"s":"")}catch(e){return ""}})()}})}if(it._fpP)o.f=it._fpP}
     return o;
   }
   function ids(){return st.list.slice(0,st.n).map(function(x){return String(x.id)})}
