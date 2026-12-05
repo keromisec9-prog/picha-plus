@@ -127,16 +127,22 @@ function tick(){
     });
   }
   if(act)log("CNT",JSON.stringify(cnt));
+  var mk=Object.keys(mut);
+  if(mk.length){mk.sort(function(a,b){return mut[b]-mut[a]});log("MUT",mk.slice(0,6).map(function(x){return mut[x]+"x "+x}).join(" | "))}
+  mut={};
+  try{if(n-lastAnim>5000){lastAnim=n;var an=document.getAnimations(),ao=[];an.forEach(function(a){if(a.playState==="running"){var t=a.effect&&a.effect.target;ao.push((a.animationName||a.transitionProperty||"web")+" on "+(t?(t.tagName.toLowerCase()+(t.id?"#"+t.id:"")+(typeof t.className==="string"&&t.className?"."+t.className.trim().split(/\s+/)[0]:"")):"?"))}});log("ANIM",an.length+" total, running: "+ao.slice(0,8).join(" | "))}}catch(e){}
   agg={};for(k in cnt)cnt[k]=0;
   if(n-lastState>(act?2000:10000)){lastState=n;state()}
 }
+var mut={},lastAnim=0;
+try{new MutationObserver(function(l){l.forEach(function(m){var t=m.target,e=t.nodeType===1?t:t.parentElement;if(!e)return;var cn=(typeof e.className==="string"&&e.className)?"."+e.className.trim().split(/\s+/).slice(0,2).join("."):"";var k=m.type+" "+e.tagName.toLowerCase()+(e.id?"#"+e.id:"")+cn+(m.attributeName?" ["+m.attributeName+"]":"");mut[k]=(mut[k]|0)+1})}).observe(document.documentElement,{subtree:true,attributes:true,childList:true,characterData:true})}catch(e){}
 oSI.call(window,tick,1000);
 function dump(){
-  var cut=now()-120000,sc=[];
+  var cut=now()-40000,sc=[];
   Array.prototype.forEach.call(document.scripts,function(s){if(!s.src)sc.push((s.id||"noid")+":"+(s.text||"").length)});
   var out=L.filter(function(e){return e[0]>=cut}).map(function(e){return (e[0]/1000).toFixed(2)+" "+e[1]});
-  if(out.length>2500)out=out.slice(out.length-2500);
-  return ["PP LOG "+new Date().toISOString(),"UA "+navigator.userAgent,"dpr "+window.devicePixelRatio+" size "+innerWidth+"x"+innerHeight,"window last 120s, now "+(now()/1000).toFixed(2)+"s, lines "+out.length,"INLINE "+sc.join(" ")].concat(out).join("\n");
+  if(out.length>700)out=out.slice(out.length-700);
+  return ["PP LOG "+new Date().toISOString(),"UA "+navigator.userAgent,"dpr "+window.devicePixelRatio+" size "+innerWidth+"x"+innerHeight,"window last 40s, now "+(now()/1000).toFixed(2)+"s, lines "+out.length].concat(out).join("\n");
 }
 function flash(t){if(!fab)return;fab.textContent=t;oST.call(window,function(){if(fab)fab.textContent="LOG"},2500)}
 function fallback(t){
@@ -159,7 +165,7 @@ function copyLog(){
 }
 function fabTick(){
   var f=document.getElementById("fyFeed"),pg=document.getElementById("bnForYouPage");
-  var vis=!!(f&&pg&&f.getClientRects().length>0&&pg.getClientRects().length>0);
+  var vis=!!(f&&pg&&f.style.display!=="none"&&pg.style.display==="block");
   if(vis&&!fab&&document.body){
     fab=document.createElement("button");fab.type="button";fab.id="ppLogFab";fab.textContent="LOG";
     fab.style.cssText="position:fixed;right:8px;bottom:140px;z-index:2147483002;padding:8px 12px;font:bold 12px monospace;border:1px solid #0f0;background:rgba(0,0,0,.85);color:#0f0;border-radius:8px";
@@ -14057,8 +14063,8 @@ function _mpfNatUrl(idx, item, url) { try { PichaShorts.setUrl(idx, String(item.
     seen.set(el, now);
     if (now && !was) raise(el);
   }
-  function later(el) { chk(el); setTimeout(function () { chk(el); }, 120); setTimeout(function () { chk(el); }, 400); }
-  var am = new MutationObserver(function (l) { l.forEach(function (m) { later(m.target); }); });
+  function later(el) { if (!el || el.id === 'bottomNav' || el.id === 'homePtr' || el.id === 'ppLogFab') return; chk(el); setTimeout(function () { chk(el); }, 120); setTimeout(function () { chk(el); }, 400); }
+  var am = new MutationObserver(function (l) { var s = []; l.forEach(function (m) { if (s.indexOf(m.target) < 0) s.push(m.target); }); s.forEach(function (t) { later(t); }); });
   function watch(el) { try { am.observe(el, { attributes: true, attributeFilter: ['class', 'style', 'hidden'] }); } catch (e) {} later(el); }
   new MutationObserver(function (l) {
     l.forEach(function (m) { [].forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1) watch(n); }); });
