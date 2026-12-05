@@ -20578,5 +20578,21 @@ window.__ppCrBackKey=function(){
   },{capture:false,passive:true});
 })();
 </script>
+<script id="pp-native-feed">(function(){var F=window.PichaFeed;if(!F||!F.show)return;var shown=0,lastK="",lastG="";
+function pg(){return document.getElementById("bnForYouPage")}
+function tab(){try{return _fyTab}catch(e){return""}}
+function tx(c){var n=c&&c.querySelector(".ff-n");return n?n.textContent:""}
+function bgc(){try{var m=getComputedStyle(pg()).backgroundColor.match(/[\d.]+/g);if(!m||m.length<3||(m.length>3&&+m[3]<.5))m=getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g);return(255<<24)|(m[0]<<16)|(m[1]<<8)|(+m[2])}catch(e){return(255<<24)|0x0f0f0f}}
+function scrape(cs){var o=[];for(var i=0;i<cs.length;i++){var c=cs[i],g=function(s){return c.querySelector(s)},im=g(".ff-t img"),b=g(".ff-b"),n=g(".ff-n"),m=g(".ff-m"),p=g(".ff-p i"),a=g(".ff-r img");o.push({i:im?(im.currentSrc||im.src):"",b:b?b.textContent:"",n:n?n.textContent:"",m:m?m.textContent:"",p:p?p.style.width:"",a:a?(a.currentSrc||a.src):""})}return o}
+function tick(){try{
+var P=pg(),cs=document.querySelectorAll("#fyFeed .ff-c"),ok=false,top=0,hh=0;
+if(P&&tab()==="feed"&&cs.length){top=cs[0].getBoundingClientRect().top+P.scrollTop;var nv=document.getElementById("bottomNav"),nt=nv?nv.getBoundingClientRect().top:innerHeight;hh=Math.min(innerHeight,nt>0?nt:innerHeight)-top;if(hh>200){var el=document.elementFromPoint(innerWidth/2,top+hh/2);ok=!!(el&&el.closest&&el.closest("#fyFeed"))}}
+if(!ok){if(shown){F.hide();shown=0}return}
+var k=cs.length+"|"+tx(cs[0])+"|"+tx(cs[cs.length-1]),g=Math.round(top)+","+Math.round(hh);
+if(shown&&k===lastK&&g===lastG)return;
+F.show(top,hh,bgc(),k!==lastK?JSON.stringify(scrape(cs)):"");lastK=k;lastG=g;shown=1}catch(e){}}
+window._ppNfTap=function(i,k){try{var c=document.querySelectorAll("#fyFeed .ff-c")[i];if(!c)return;var e=k?c.querySelector(".ff-k"):c.querySelector(".ff-t");if(e)e.click();setTimeout(tick,150)}catch(x){}};
+window._ppNfMore=function(){try{var P=pg();if(!P)return;P.scrollTop=P.scrollHeight;setTimeout(function(){P.scrollTop=0},900)}catch(e){}};
+setInterval(tick,250);})();</script>
 </body>
 </html>
