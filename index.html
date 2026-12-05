@@ -19102,6 +19102,7 @@ window._fyFeedShow = function(){ var _g = document.getElementById("fyGrid"); if 
     return !!pg && pg.style.display !== 'none' && !!l && l.style.display !== 'none';
   }
   function toTop() {
+    try { if (window._ppNfOn && window.PichaFeed && PichaFeed.top) PichaFeed.top(); } catch (e) {}
     var p = fyPage();
     if (fyShown() && p && p.scrollTo) p.scrollTo({ top: 0, behavior: 'smooth' });
     var cp = document.getElementById('bnCategoriesPage');
@@ -19151,6 +19152,7 @@ window._fyFeedShow = function(){ var _g = document.getElementById("fyGrid"); if 
     if (pg) {
       var y = pg.scrollTop;
       if (pg.id !== 'bnForYouPage') y = Math.max(y, window.scrollY || 0);
+      else if (window._ppNfY != null) y = window._ppNfY;
       show = y > window.innerHeight * 1.2 && !document.querySelector(OV);
     }
     if (show !== lastOn) { lastOn = show; b.classList.toggle('on', show); }
@@ -19158,6 +19160,7 @@ window._fyFeedShow = function(){ var _g = document.getElementById("fyGrid"); if 
   function sched() { if (!raf) raf = requestAnimationFrame(upd); }
   var sopt = { passive: true };
   window.addEventListener('scroll', sched, sopt);
+  window._ppBttSched = sched;
   ['bnForYouPage', 'bnCategoriesPage', 'bnSavedPage'].forEach(function (id) {
     var n = document.getElementById(id); if (n) n.addEventListener('scroll', sched, sopt);
   });
@@ -20077,8 +20080,8 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
     if(!p||p.__ppBn)return;
     p.__ppBn=1;
     var fyLastY=p.scrollTop;
-    p.addEventListener("scroll",function(){
-      var c=p.scrollTop,d=c-fyLastY;
+    function fyStep(c){
+      var d=c-fyLastY;
       fyLastY=c;
       if(!fyFeedOn())return;
       if(c<=0){fyHid=false;set(false);return}
@@ -20087,7 +20090,9 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
       fyHid=d>0;
       svHid=false;
       set(d>0);
-    },{passive:true});
+    }
+    window._ppNfStep=fyStep;
+    p.addEventListener("scroll",function(){fyStep(p.scrollTop)},{passive:true});
   }
   fyBind();
   setInterval(function(){
