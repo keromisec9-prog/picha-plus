@@ -12247,6 +12247,7 @@ function _faPickNext() {
   return best;
 }
 function _faEval() {
+  if (window._ppNfOn) { try { _faHide(); } catch (e) {} return; }
   if (_faPaused || !_faNetOk()) { _faHide(); return; }
   var best = _faPickNext();
   if (best) { if (best !== _faCur) _faPlay(best, false); return; }
@@ -12331,6 +12332,7 @@ function _faStop() {
 }
 function _faPause() { _faPaused = true; _faHide(); }
 function _faResume() {
+  if (window._ppNfOn) return;
   if (!_faPaused) return;
   _faPaused = false;
   clearTimeout(_faSettle); _faSettle = setTimeout(_faEval, FA_SETTLE_MS);
@@ -20147,7 +20149,7 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
     var p=document.getElementById("bnForYouPage");
     if(!p||p.__ppBn)return;
     p.__ppBn=1;
-    var fyLastY=p.scrollTop;
+    var fyLastY=p.scrollTop,fyAcc=0;
     function fyStep(c){
       var d=c-fyLastY;
       fyLastY=c;
@@ -20155,6 +20157,10 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
       if(c<=0){fyHid=false;set(false);return}
       if(Date.now()<lockUntil)return;
       if(Math.abs(d)<3)return;
+      if(d*fyAcc<0)fyAcc=0;
+      fyAcc+=d;
+      if(Math.abs(fyAcc)<18)return;
+      fyAcc=0;
       fyHid=d>0;
       svHid=false;
       set(d>0);
