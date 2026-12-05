@@ -12248,7 +12248,17 @@ function _faPickNext() {
   });
   return best;
 }
+function _faBlocked() {
+  try {
+    if (window._mpfNativeOn || document.body.classList.contains('mpf-nat')) return true;
+    var r = document.getElementById('mpfRoot'); if (r && r.children.length) return true;
+    if (document.getElementById('ppCr') || document.getElementById('ppZoom')) return true;
+    if (document.querySelector('.modal-overlay.active, #categoryOverlay.active, #playerModal.active, #infoModal.active')) return true;
+  } catch (e) {}
+  return false;
+}
 function _faEval() {
+  if (_faPaused && !_faBlocked()) _faPaused = false;
   if (_faPaused || !_faNetOk()) { _faHide(); return; }
   var best = _faPickNext();
   if (best) { if (best !== _faCur) _faPlay(best, false); return; }
@@ -14358,6 +14368,7 @@ function closeMoviePreviewFeed() {
   _mpfList = [];
   _mpfPlayedIndices.clear();
   _mpfOverlayTeardown();
+  setTimeout(function () { try { if (!_faBlocked()) _faResume(); } catch (e) {} }, 350);
 }
 
 // Full-screen pager only: Watch Full starts as a small play square above the info;
