@@ -152,14 +152,18 @@ oSI.call(window,function(){
       o.push(e.tagName.toLowerCase()+(e.id?"#"+e.id:"")+" "+cs.position+" h"+Math.round(r.height)+" n"+e.getElementsByTagName("*").length+((cs.contentVisibility&&cs.contentVisibility!=="visible")?" cv="+cs.contentVisibility:""));
     }
     log("UNDER",o.join(" | "));
+    var cvs=document.querySelectorAll("#main > .content-section"),hn=0,j;
+    for(j=0;j<cvs.length;j++)if(getComputedStyle(cvs[j]).contentVisibility==="hidden")hn++;
+    var hh=document.getElementById("hero");
+    log("HOMECV","sections hidden "+hn+" of "+cvs.length+" hero "+(hh?getComputedStyle(hh).contentVisibility:"none"));
   }catch(x){}
 },10000);
 function dump(){
-  var cut=now()-25000,sc=[];
+  var cut=now()-12000,sc=[];
   Array.prototype.forEach.call(document.scripts,function(s){if(!s.src)sc.push((s.id||"noid")+":"+(s.text||"").length)});
-  var out=L.filter(function(e){return e[0]>=cut&&e[1].indexOf("LONGTASK")!==0}).map(function(e){return (e[0]/1000).toFixed(2)+" "+e[1]});
-  if(out.length>450)out=out.slice(out.length-450);
-  return ["PP LOG "+new Date().toISOString(),"UA "+navigator.userAgent,"dpr "+window.devicePixelRatio+" size "+innerWidth+"x"+innerHeight,"window last 25s, now "+(now()/1000).toFixed(2)+"s, lines "+out.length].concat(out).join("\n");
+  var out=L.filter(function(e){return e[0]>=cut&&e[1].indexOf("LONGTASK")!==0&&e[1].indexOf("FETCH")!==0}).map(function(e){return (e[0]/1000).toFixed(2)+" "+e[1]});
+  if(out.length>220)out=out.slice(out.length-220);
+  return ["PP LOG "+new Date().toISOString(),"UA "+navigator.userAgent,"dpr "+window.devicePixelRatio+" size "+innerWidth+"x"+innerHeight,"window last 12s, now "+(now()/1000).toFixed(2)+"s, lines "+out.length].concat(out).join("\n");
 }
 function flash(t){if(!fab)return;fab.textContent=t;oST.call(window,function(){if(fab)fab.textContent="LOG"},2500)}
 function fallback(t){
@@ -3622,6 +3626,10 @@ html[data-theme="light"] .rc-pack.sel{background:#fff6dc}
 .card{contain:layout paint style}
 body.is-scrolling .card,body.is-scrolling .card *{box-shadow:none!important;transition:none!important}
 body.is-scrolling .scroll-row{scroll-snap-type:none!important}
+</style>
+<style id="pp-home-cv">
+body:has(#bnForYouPage[style*="display: block"]) #hero{content-visibility:hidden;contain-intrinsic-size:auto 345px}
+#main:has(> #bnForYouPage[style*="display: block"]) > .content-section:not(#bnForYouPage){content-visibility:hidden;contain-intrinsic-size:auto 300px}
 </style>
 </head>
 <div id="g_id_onload" data-client_id="37619691033-cjjhb99r0d9tojuqtea8knpo8f6ninid.apps.googleusercontent.com" data-callback="handleOneTap" data-auto_prompt="true" data-cancel_on_tap_outside="false"></div>
