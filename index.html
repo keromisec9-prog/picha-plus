@@ -628,7 +628,7 @@ d.onclick=function(){slow=0;worst=0;lt=0;ltMax=0}})})();</script>
       gap: 0.5rem;
       padding: 0.5rem 4vw;
       overflow-x: auto;
-      scroll-snap-type: x mandatory;
+      scroll-snap-type: x proximity;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
     }
@@ -3434,8 +3434,8 @@ html[data-theme="light"] .rc-pack.sel{background:#fff6dc}
 <style id="pp-smooth">
 .scroll-row{contain:layout paint;transform:translateZ(0)}
 .card{contain:layout paint style}
-body.is-scrolling .card,body.is-scrolling .card *{box-shadow:none!important;transition:none!important}
-body.is-scrolling .scroll-row{scroll-snap-type:none!important}
+
+
 </style>
 <style id="pp-home-cv">
 body:has(#bnForYouPage[style*="display: block"]) #hero{content-visibility:hidden;contain-intrinsic-size:auto 345px}
