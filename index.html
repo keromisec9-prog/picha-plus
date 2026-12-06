@@ -787,11 +787,11 @@
 
     
     .skeleton {
-      background: linear-gradient(90deg, #1a1a1a 25%, #222 50%, #1a1a1a 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.5s infinite;
+      background: #1e1e1e;
+      animation: skpulse 1.5s ease-in-out infinite;
       border-radius: 6px;
     }
+    @keyframes skpulse{50%{opacity:.5}}
     .skeleton-card {
       flex-shrink: 0;
       width: var(--card-w);
@@ -4729,9 +4729,11 @@ window.addEventListener('load', async () => {
   }
 
   // Nav scroll effect
+  var _navEl=null,_navOn=false;
   window.addEventListener('scroll', () => {
-    document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 50);
-  });
+    var on=window.scrollY>50;
+    if(on!==_navOn){_navOn=on;(_navEl||(_navEl=document.getElementById('nav'))).classList.toggle('scrolled',on)}
+  }, { passive: true });
 });
 
 // ── DEEP LINKS (/title/<id>-<slug>) ────────────────────────────────────────────
