@@ -1244,7 +1244,6 @@ function openEarn(){
       gc.appendChild(gt);
       gc.appendChild(earnMk('div','ov-big',earnUgx((p.ugx||0)+(st2.ugx||0))));
       gc.appendChild(earnMk('div','sub','Total from gifts \u00b7 '+((p.count||0)+(st2.count||0))+' gifts'));
-      gc.appendChild(earnMk('div','sub','You receive 70% of each gift\u2019s value.'));
       var r1=earnMk('div','ov-row');r1.appendChild(earnMk('span',null,'Provisional, settles after '+(g.holdDays||7)+' days \u00b7 '+(p.count||0)));r1.appendChild(earnMk('b',null,earnUgx(p.ugx||0)));gc.appendChild(r1);
       var r2=earnMk('div','ov-row');r2.appendChild(earnMk('span',null,'Settled \u00b7 '+(st2.count||0)));r2.appendChild(earnMk('b',null,earnUgx(st2.ugx||0)));gc.appendChild(r2);
       (g.byGift||[]).forEach(function(x){
