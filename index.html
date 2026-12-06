@@ -5300,7 +5300,7 @@ function renderRow(rowId, items) {
           _appendRowBatch(row, BATCH_SIZE, sentinel);
         }
       });
-    }, { root: row, rootMargin: '0px 1200px 0px 0px', threshold: 0 });
+    }, { root: row, rootMargin: '0px 400px 0px 0px', threshold: 0 });
     io.observe(sentinel);
     row._io = io;
   }
@@ -11547,7 +11547,7 @@ function _showAllShorts() {
           appendBatch(sentinel);
         }
       });
-    }, { root: null, rootMargin: '1000px 0px', threshold: 0 });
+    }, { root: null, rootMargin: '400px 0px', threshold: 0 });
     io.observe(sentinel);
     grid._io = io;
   }
