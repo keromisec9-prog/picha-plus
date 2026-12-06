@@ -1244,9 +1244,10 @@ function openEarn(){
       gc.appendChild(gt);
       gc.appendChild(earnMk('div','ov-big',earnUgx((p.ugx||0)+(st2.ugx||0))));
       gc.appendChild(earnMk('div','sub','Total from gifts \u00b7 '+((p.count||0)+(st2.count||0))+' gifts'));
+      gc.appendChild(earnMk('div','sub','You receive 70% of each gift\u2019s value.'));
       var r1=earnMk('div','ov-row');r1.appendChild(earnMk('span',null,'Provisional, settles after '+(g.holdDays||7)+' days \u00b7 '+(p.count||0)));r1.appendChild(earnMk('b',null,earnUgx(p.ugx||0)));gc.appendChild(r1);
       var r2=earnMk('div','ov-row');r2.appendChild(earnMk('span',null,'Settled \u00b7 '+(st2.count||0)));r2.appendChild(earnMk('b',null,earnUgx(st2.ugx||0)));gc.appendChild(r2);
-      (g.recent||[]).slice(0,10).forEach(function(x){var rr=earnMk('div','ov-row');rr.appendChild(earnMk('span',null,x.gift+' \u00b7 '+x.coins+' coins'));rr.appendChild(earnMk('b',null,earnUgx(x.ugx)));gc.appendChild(rr)});
+      (g.recent||[]).slice(0,10).forEach(function(x){var rr=earnMk('div','ov-row');rr.appendChild(earnMk('span',null,x.gift+' \u00b7 gift of '+x.coins+' coins'));rr.appendChild(earnMk('b',null,earnUgx(x.ugx)));gc.appendChild(rr)});
       if((p.ugx||0)>0){var pr=earnMk('div','ov-row');pr.appendChild(earnMk('span',null,'Pending from gifts \u00b7 settles after '+(g.holdDays||7)+' days'));pr.appendChild(earnMk('b',null,'+'+earnUgx(p.ugx)));sc.insertBefore(pr,sc.children[3]||null)}
       box.appendChild(gc);
     }).catch(function(){});
