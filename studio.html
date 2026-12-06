@@ -1222,6 +1222,21 @@ function openEarn(){
     if(has){d.closed.forEach(function(m){var r=earnMk('div','ov-row');r.appendChild(earnMk('span',null,m.month+' \u00b7 '+earnDur(m.secs)));r.appendChild(earnMk('b',null,earnUgx(m.amount)));sc.appendChild(r)})}
     else sc.appendChild(earnMk('div','ov-row')).appendChild(earnMk('span',null,'No completed reporting periods yet.'));
     earnWithdraw(sc,d);box.appendChild(sc);
+    (function(){
+      var y=+String(d.month).slice(0,4),m=+String(d.month).slice(5,7)-1;if(m<1){m=12;y--}
+      var pm=y+'-'+(m<10?'0':'')+m;
+      if((d.closed||[]).some(function(c){return c.month===pm}))return;
+      api('/studio/earnings?m='+pm).then(function(r){
+        var p=r.body||{};if(!p.ok||p.monthClosed||!(p.secs>0))return;
+        var pc=earnMk('div','ov-card');var pt=earnMk('div','ov-top');
+        pt.appendChild(ovLbl('ov-h','trend',(OV_MONL[m-1]||pm)+' '+y+' \u00b7 awaiting close'));
+        pt.appendChild(earnMk('div','ov-st','Provisional'));pc.appendChild(pt);
+        if(p.ratePending)pc.appendChild(earnMk('div','sub','The rate for this month has not been set yet.'));
+        else pc.appendChild(earnMk('div','ov-big',earnUgx(p.estimate)));
+        pc.appendChild(earnMk('div','sub','Your estimated share. It is added to your settled balance when this month is closed after the final checks.'));
+        box.insertBefore(pc,sc);
+      }).catch(function(){});
+    })();
     api('/studio/gifts').then(function(r){
       var g=r.body||{};if(!g.ok)return;
       var p=g.pending||{},st2=g.settled||{};
