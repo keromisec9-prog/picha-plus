@@ -12090,24 +12090,6 @@ function _faHeal() {
   } catch (e) {}
 }
 document.addEventListener('scroll', _faHeal, { capture: true, passive: true });
-var _faSP = false, _faSPT = 0;
-document.addEventListener('scroll', function (ev) {
-  try {
-    var t = ev.target;
-    if (!t || !(t === document || t.id === 'bnForYouPage')) return;
-    var v = (typeof _fySeqVideo !== 'undefined') ? _fySeqVideo : null;
-    if (v && _faCur && !v.paused) { v.pause(); _faSP = true; }
-    if (!_faSP) return;
-    clearTimeout(_faSPT);
-    _faSPT = setTimeout(function () {
-      try {
-        _faSP = false;
-        var w = (typeof _fySeqVideo !== 'undefined') ? _fySeqVideo : null;
-        if (w && _faCur && _faCur.isConnected && !_faPaused && (_faVis.get(_faCur) >= FA_MIN_RATIO) && w.paused) { var pr = w.play(); if (pr && pr.catch) pr.catch(function () {}); }
-      } catch (e) {}
-    }, 450);
-  } catch (e) {}
-}, { capture: true, passive: true });
 /*ppFaGate*/
 try {
   new MutationObserver(function (l) {
