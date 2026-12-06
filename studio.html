@@ -734,6 +734,7 @@ body{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
   
 </div>
 
+<style id="nosel-css">html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}</style>
 <style id="sk-css">.sk{background:linear-gradient(90deg,rgba(128,128,128,.16) 25%,rgba(128,128,128,.30) 50%,rgba(128,128,128,.16) 75%);background-size:200% 100%;animation:skm 1.3s linear infinite;border-radius:8px}@keyframes skm{to{background-position:-200% 0}}.sk-wrap{position:relative;opacity:0;animation:skin .01s linear .15s forwards}@keyframes skin{to{opacity:1}}.sk-row{display:flex;align-items:center;gap:12px}.sk-spin{position:absolute;top:70px;left:50%;margin-left:-14px;width:28px;height:28px;border:3px solid rgba(128,128,128,.35);border-top-color:var(--gold);border-radius:50%;animation:skspin .8s linear infinite;z-index:2}@keyframes skspin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.sk{animation:none}}</style>
 <style>@keyframes espin{to{transform:rotate(360deg)}}.espin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:espin .8s linear infinite;margin:40px auto}.ebig{font-size:34px;font-weight:700;margin:6px 0 4px}.elab{font-size:11px;letter-spacing:2px;color:var(--mute);text-transform:uppercase}.enote{font-size:12px;color:var(--mute);line-height:1.5;margin-top:10px}.erow{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}</style>
 <style>
@@ -856,6 +857,10 @@ function toast(m){var t=document.getElementById('toast');t.textContent=m;t.class
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function show(id){document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on')});document.getElementById(id).classList.add('on');window.scrollTo(0,0)}
 function sk(w,h,mt,r){var e=document.createElement('div');e.className='sk';e.style.cssText='width:'+w+';height:'+h+'px;max-width:100%;margin-top:'+(mt||0)+'px;'+(r?'border-radius:'+r+'px;':'');return e}
+(function(){function ok(e){var t=e.target;if(t&&t.nodeType===3)t=t.parentNode;return !!(t&&t.closest&&t.closest('input,textarea,[contenteditable="true"]'))}
+document.addEventListener('selectstart',function(e){if(!ok(e))e.preventDefault()});
+document.addEventListener('contextmenu',function(e){if(!ok(e))e.preventDefault()});
+document.addEventListener('dragstart',function(e){if(!ok(e))e.preventDefault()})})();
 function skSpin(){var e=document.createElement('div');e.className='sk-spin';return e}
 function skRow(){var r=document.createElement('div');r.className='sk-row';r.style.justifyContent='space-between';return r}
 function skList(n){var w=document.createElement('div');w.className='sk-wrap';w.appendChild(skSpin());for(var i=0;i<(n||5);i++){var r=document.createElement('div');r.className='sk-row';r.style.cssText='margin-bottom:14px';r.appendChild(sk('56px',56,0,12));var c=document.createElement('div');c.style.cssText='flex:1';c.appendChild(sk('70%',14,0));c.appendChild(sk('45%',12,8));r.appendChild(c);w.appendChild(r)}return w}
