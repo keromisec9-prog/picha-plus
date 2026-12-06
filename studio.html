@@ -734,6 +734,7 @@ body{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
   
 </div>
 
+<style id="fade-css">img.tth,img.tsi,img.upp,.pfa img{opacity:0;transition:opacity .25s ease-out}img.tth.in,img.tsi.in,img.upp.in,.pfa img.in{opacity:1}@media (prefers-reduced-motion:reduce){img.tth,img.tsi,img.upp,.pfa img{opacity:1;transition:none}}</style>
 <style id="nosel-css">html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}</style>
 <style id="sk-css">.sk{background:linear-gradient(90deg,rgba(128,128,128,.16) 25%,rgba(128,128,128,.30) 50%,rgba(128,128,128,.16) 75%);background-size:200% 100%;animation:skm 1.3s linear infinite;border-radius:8px}@keyframes skm{to{background-position:-200% 0}}.sk-wrap{position:relative;opacity:0;animation:skin .01s linear .15s forwards}@keyframes skin{to{opacity:1}}.sk-row{display:flex;align-items:center;gap:12px}.sk-spin{position:absolute;top:70px;left:50%;margin-left:-14px;width:28px;height:28px;border:3px solid rgba(128,128,128,.35);border-top-color:var(--gold);border-radius:50%;animation:skspin .8s linear infinite;z-index:2}@keyframes skspin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.sk{animation:none}}</style>
 <style>@keyframes espin{to{transform:rotate(360deg)}}.espin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:espin .8s linear infinite;margin:40px auto}.ebig{font-size:34px;font-weight:700;margin:6px 0 4px}.elab{font-size:11px;letter-spacing:2px;color:var(--mute);text-transform:uppercase}.enote{font-size:12px;color:var(--mute);line-height:1.5;margin-top:10px}.erow{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}</style>
@@ -861,6 +862,8 @@ function sk(w,h,mt,r){var e=document.createElement('div');e.className='sk';e.sty
 document.addEventListener('selectstart',function(e){if(!ok(e))e.preventDefault()});
 document.addEventListener('contextmenu',function(e){if(!ok(e))e.preventDefault()});
 document.addEventListener('dragstart',function(e){if(!ok(e))e.preventDefault()})})();
+(function(){function f(e){var t=e.target;if(t&&t.tagName==='IMG')t.classList.add('in')}
+document.addEventListener('load',f,true);document.addEventListener('error',f,true)})();
 function skSpin(){var e=document.createElement('div');e.className='sk-spin';return e}
 function skR(n){var r=document.getElementById('libRoot');if(!r)return;r.textContent='';r.appendChild(skList(n))}
 function skRow(){var r=document.createElement('div');r.className='sk-row';r.style.justifyContent='space-between';return r}
