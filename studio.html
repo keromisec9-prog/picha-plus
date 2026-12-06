@@ -734,6 +734,7 @@ body{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
   
 </div>
 
+<style id="sk-css">.sk{background:linear-gradient(90deg,rgba(128,128,128,.16) 25%,rgba(128,128,128,.30) 50%,rgba(128,128,128,.16) 75%);background-size:200% 100%;animation:skm 1.3s linear infinite;border-radius:8px}@keyframes skm{to{background-position:-200% 0}}.sk-wrap{opacity:0;animation:skin .01s linear .15s forwards}@keyframes skin{to{opacity:1}}.sk-row{display:flex;align-items:center;gap:12px}@media (prefers-reduced-motion:reduce){.sk{animation:none}}</style>
 <style>@keyframes espin{to{transform:rotate(360deg)}}.espin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:espin .8s linear infinite;margin:40px auto}.ebig{font-size:34px;font-weight:700;margin:6px 0 4px}.elab{font-size:11px;letter-spacing:2px;color:var(--mute);text-transform:uppercase}.enote{font-size:12px;color:var(--mute);line-height:1.5;margin-top:10px}.erow{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}</style>
 <style>
 .ov-hero{border:1px solid rgba(214,168,75,.35);border-radius:16px;padding:14px;margin:0 0 12px;background:linear-gradient(135deg,rgba(214,168,75,.14),rgba(18,18,18,.95) 60%)}
@@ -854,6 +855,23 @@ function did(){var i=localStorage.getItem('picha_device_id');if(!i){i=crypto.ran
 function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(function(){t.classList.remove('show')},2200)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function show(id){document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on')});document.getElementById(id).classList.add('on');window.scrollTo(0,0)}
+function sk(w,h,mt,r){var e=document.createElement('div');e.className='sk';e.style.cssText='width:'+w+';height:'+h+'px;max-width:100%;margin-top:'+(mt||0)+'px;'+(r?'border-radius:'+r+'px;':'');return e}
+function skRow(){var r=document.createElement('div');r.className='sk-row';r.style.justifyContent='space-between';return r}
+function skList(n){var w=document.createElement('div');w.className='sk-wrap';for(var i=0;i<(n||5);i++){var r=document.createElement('div');r.className='sk-row';r.style.cssText='margin-bottom:14px';r.appendChild(sk('56px',56,0,12));var c=document.createElement('div');c.style.cssText='flex:1';c.appendChild(sk('70%',14,0));c.appendChild(sk('45%',12,8));r.appendChild(c);w.appendChild(r)}return w}
+function skOverview(){
+  var w=document.createElement('div');w.className='sk-wrap';
+  var h=document.createElement('div');h.className='ov-hero';
+  var t=skRow();t.appendChild(sk('42%',14,0));t.appendChild(sk('78px',18,0,10));h.appendChild(t);
+  h.appendChild(sk('58%',40,16));h.appendChild(sk('64%',14,12));
+  var c=skRow();c.style.marginTop='20px';c.appendChild(sk('38%',34,0));c.appendChild(sk('38%',34,0));h.appendChild(c);
+  w.appendChild(h);
+  var a=document.createElement('div');a.className='ov-card';
+  var at=skRow();at.appendChild(sk('36%',16,0));at.appendChild(sk('24%',12,0));a.appendChild(at);
+  a.appendChild(sk('100%',120,16,12));w.appendChild(a);
+  var b=document.createElement('div');b.className='ov-card';
+  b.appendChild(sk('38%',16,0));b.appendChild(sk('56%',38,14));b.appendChild(sk('84%',12,12));
+  b.appendChild(sk('100%',14,18));b.appendChild(sk('100%',14,12));b.appendChild(sk('120px',44,18,10));
+  w.appendChild(b);return w}
 function earnUgx(n){return 'UGX '+Math.round(Number(n)||0).toLocaleString('en-US')}
 function earnDur(sc){sc=Math.max(0,Math.round(Number(sc)||0));return Math.floor(sc/3600)+'h '+Math.floor((sc%3600)/60)+'m '+(sc%60)+'s'}
 function earnMk(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
@@ -1179,7 +1197,7 @@ function openEarn(){
   show('v-earn');
   var hd=document.querySelector('#v-earn h1, #v-earn h2');if(hd){hd.textContent='Creator Overview';hd.style.fontSize='22px'}
   var box=document.getElementById('earnBody');
-  box.textContent='';box.appendChild(earnMk('div','espin'));
+  box.textContent='';box.appendChild(skOverview());
   api('/studio/earnings'+(window.__fresh?'?fresh=1':'')).then(function(res){
     box.textContent='';
     var d=res.body||{};
