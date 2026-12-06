@@ -90,6 +90,13 @@
   <meta charset="UTF-8"/>
   <link rel="preconnect" href="https://image.tmdb.org">
   <script>try{var n=navigator;if((n.deviceMemory&&n.deviceMemory<=4)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4))document.documentElement.classList.add('lowend')}catch(e){}</script>
+<script>(function(){try{var q=location.search;if(/[?&]perf=1/.test(q))localStorage.setItem('pp_perf','1');if(/[?&]perf=0/.test(q))localStorage.removeItem('pp_perf');if(localStorage.getItem('pp_perf')!=='1')return}catch(e){return}
+window.addEventListener('load',function(){var d=document.createElement('div');d.style.cssText='position:fixed;left:4px;top:60px;z-index:2147483647;background:rgba(0,0,0,.8);color:#0f0;font:11px/1.3 monospace;padding:4px 6px;border-radius:6px;white-space:pre';document.body.appendChild(d);
+var last=performance.now(),fr=0,slow=0,worst=0,lt=0,ltMax=0;
+function f(t){var dt=t-last;last=t;fr++;if(dt>50)slow++;if(dt>worst)worst=dt;requestAnimationFrame(f)}requestAnimationFrame(f);
+try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){lt++;if(e.duration>ltMax)ltMax=e.duration})}).observe({entryTypes:['longtask']})}catch(e){}
+setInterval(function(){var m=performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576)+'MB':'n/a';d.textContent='fps '+fr*2+'  slow '+slow+'  worst '+Math.round(worst)+'ms\nlongtasks '+lt+' max '+Math.round(ltMax)+'ms\nnodes '+document.getElementsByTagName('*').length+'  heap '+m;fr=0},500);
+d.onclick=function(){slow=0;worst=0;lt=0;ltMax=0}})})();</script>
 <style id="lowend-css">@media (hover:none){.card:hover{transform:none}}html.lowend *,html.lowend *::before,html.lowend *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.lowend .card,html.lowend .card:hover{transition:none!important;transform:none!important}</style>
 <script>try{var _h=localStorage.getItem('pp_hero');if(_h&&/^https:\/\/image\.tmdb\.org\//.test(_h)){var _l=document.createElement('link');_l.rel='preload';_l.as='image';_l.href=_h;_l.setAttribute('fetchpriority','high');document.head.appendChild(_l);window.__ppHero=_h;}}catch(e){}</script>
   <link rel="dns-prefetch" href="https://image.tmdb.org">
