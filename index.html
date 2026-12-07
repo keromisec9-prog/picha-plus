@@ -12458,6 +12458,7 @@ function bnGo(tab) {
     closePlayer();
   }
   _bnActive = tab;
+  try{if(window.PichaApp)document.documentElement.classList.toggle('pp-nh0',tab==='home')}catch(e){}
   document.querySelectorAll('.bn-tab').forEach(t => t.classList.remove('active'));
   document.getElementById('bn-' + tab)?.classList.add('active');
 
