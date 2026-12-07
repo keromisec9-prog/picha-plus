@@ -19919,7 +19919,7 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
 <script id="pp-native-home">
 (function(){
   var H=window.PichaHome;
-  if(!H||!H.available||window.PP_NATIVE_HOME===false)return;
+  if(!H||!H.available||window.PP_NATIVE_HOME===false||typeof H.version!=='function'||H.version()<3)return;
   var sty=document.createElement('style');
   sty.textContent='html.pp-nh #hero,html.pp-nh #main,html.pp-nh #statusBar{visibility:hidden!important}';
   document.head.appendChild(sty);
