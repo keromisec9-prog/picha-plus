@@ -20080,7 +20080,7 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
     var h=bt-top;if(h<200)return null;
     var el=document.elementFromPoint(innerWidth/2,top+h/2);
     var inHome=!!(el&&el.closest&&el.closest('#hero,#main,#statusBar')),bare=!el||el===document.body||el===document.documentElement;
-    if(!(inHome||(on&&bare)))return null;
+    if(!(inHome||bare))return null;
     return{top:top,h:h,nav:navH}}
   function tick(){
     if(dead)return;
