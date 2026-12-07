@@ -20057,8 +20057,7 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
     return items}
   function ptrOn(){try{return localStorage.getItem('pp_ptr')!=='off'}catch(e){return true}}
   function leave(){
-    if(on){on=false;gk='';window.__ppNhOn=false;document.documentElement.classList.remove('pp-nh');
-      try{H.hide()}catch(e){}try{window._ppNavHome2&&_ppNavHome2(0)}catch(e){}}}
+    if(on){on=false;gk='';window.__ppNhOn=false;setTimeout(function(){if(on)return;document.documentElement.classList.remove('pp-nh');try{H.hide()}catch(e){}},120)}}
   function send(){tm=0;if(dead)return;try{
     var it=build();if(!it)return;
     var s=JSON.stringify({items:it,ptr:ptrOn()?1:0});
@@ -20068,12 +20067,12 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
     if(document.hidden)return null;
     try{if(typeof _bnActive!=='undefined'&&_bnActive!=='home')return null}catch(e){}
     var n=$('nav'),b=$('bottomNav'),top=n?Math.max(0,n.getBoundingClientRect().bottom):0;
-    var bt=b?b.getBoundingClientRect().top:innerHeight;bt=Math.min(innerHeight,bt>0?bt:innerHeight);
+    var bt=innerHeight,navH=(b&&b.offsetWidth>=innerWidth*0.9)?b.offsetHeight:0;
     var h=bt-top;if(h<200)return null;
     var el=document.elementFromPoint(innerWidth/2,top+h/2);
     var inHome=!!(el&&el.closest&&el.closest('#hero,#main,#statusBar')),bare=!el||el===document.body||el===document.documentElement;
     if(!(inHome||(on&&bare)))return null;
-    return{top:top,h:h}}
+    return{top:top,h:h,nav:navH}}
   function tick(){
     if(dead)return;
     var g=want();
@@ -20081,7 +20080,7 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
     if(!ready){send();return}
     if(on){try{H.alive()}catch(e){}}
     var k=Math.round(g.top)+','+Math.round(g.h);
-    if(!on||k!==gk){on=true;gk=k;window.__ppNhOn=true;document.documentElement.classList.add('pp-nh');H.show(g.top,g.h,0)}}
+    if(!on||k!==gk){on=true;gk=k;window.__ppNhOn=true;document.documentElement.classList.add('pp-nh');H.show(g.top,g.h,g.nav|0)}}
   function prevOk(){
     if(document.hidden)return false;
     var h=$('bn-home');if(!h||!h.classList.contains('active'))return false;
