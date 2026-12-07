@@ -3442,6 +3442,7 @@ body:has(#bnForYouPage[style*="display: block"]) #hero{content-visibility:hidden
 #main:has(> #bnForYouPage[style*="display: block"]) > .content-section:not(#bnForYouPage){content-visibility:hidden;contain-intrinsic-size:auto 300px}
 </style>
 <style id="pp-nh0-css">html.pp-nh0 #hero,html.pp-nh0 #main,html.pp-nh0 #statusBar{opacity:0!important}</style>
+<style id="pp-nh0-anim">@keyframes ppSlideUp{from{transform:translateY(18px)}to{transform:none}}html.pp-nh0 .modal-box{animation:ppSlideUp .2s cubic-bezier(.2,.8,.2,1)!important}</style>
 <script id="pp-nh0-js">
 (function(){var d=document.documentElement,ever=false,t0=Date.now();
 window.__ppNh0Off=function(){};document.addEventListener('DOMContentLoaded',function(){try{if(window.PichaApp)d.classList.add('pp-nh0')}catch(e){}});
