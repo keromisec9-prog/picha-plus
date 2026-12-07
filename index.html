@@ -19923,7 +19923,7 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
   var sty=document.createElement('style');
   sty.textContent='html.pp-nh #hero,html.pp-nh #main,html.pp-nh #statusBar{visibility:hidden!important}';
   document.head.appendChild(sty);
-  var on=false,gk='',dsig='',ready=false,tm=0,dead=false,base=null,out=null,rid='';
+  var on=false,gk='',dsig='',ready=false,tm=0,dead=false,base=null,out=null,rid='',GEN=false,NID=0;
   function $(i){return document.getElementById(i)}
   function C(s){var m=/rgba?\(([^)]+)\)/.exec(s||'');if(!m)return 0;var p=m[1].split(',').map(parseFloat),a=p.length>3?p[3]:1;return(((Math.round(a*255)&255)<<24)|((p[0]&255)<<16)|((p[1]&255)<<8)|(p[2]&255))|0}
   function N(v){return Math.round(v*100)/100}
@@ -19935,6 +19935,7 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
     if(el.classList.contains('hero-dot'))return['dot',String(Array.prototype.indexOf.call(el.parentNode.children,el))];
     if(el.classList.contains('row-see-all'))return['see',rid];
     if(el.tagName==='A'&&el.closest('#statusBar'))return['renew','0'];
+    if(GEN&&(el.tagName==='BUTTON'||el.tagName==='A'||el.hasAttribute('onclick')||el.getAttribute('role')==='button')){if(!el.__nid)el.__nid=++NID;el.setAttribute('data-nhid',el.__nid);return['clk',String(el.__nid)]}
     return null}
   function T(tn,el,cs){
     var t=tn.nodeValue.replace(/\s+/g,' ').trim();if(!t)return;
@@ -19980,10 +19981,12 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
     base=hr.getBoundingClientRect();out=[];W(hr);
     items.push({k:'p',id:'hero',h:N(base.height),gap:0,bx:out});els.push(hr);
     for(i=0;i<secs.length;i++){
-      var s=secs[i],sr=s.querySelector('.scroll-row');if(!sr||getComputedStyle(s).display==='none')continue;
+      var s=secs[i],sr=s.querySelector('.scroll-row');if(getComputedStyle(s).display==='none')continue;
       var sR=s.getBoundingClientRect();if(sR.height<5)continue;
-      var cds=[],ch=sr.children;for(k=0;k<ch.length;k++)if(ch[k].classList.contains('card'))cds.push(ch[k]);
-      if(!cds.length||sr.querySelector('.skeleton'))continue;
+      var cds=[],ch=sr?sr.children:[];for(k=0;k<ch.length;k++)if(ch[k].classList.contains('card'))cds.push(ch[k]);
+      if(!sr||!cds.length||sr.querySelector('.skeleton')){
+        GEN=true;base=sR;out=[];rid='';try{W(s)}finally{GEN=false}
+        items.push({k:'p',id:'s:'+(s.id||i),h:N(sR.height),gap:0,bx:out});els.push(s);continue}
       rid=sr.id;base=sR;out=[];var hd=s.querySelector('.row-header');if(hd)W(hd);
       var hb=out,srr=sr.getBoundingClientRect(),scs=getComputedStyle(sr),c0=cds[0].getBoundingClientRect(),cards=[];
       for(k=0;k<cds.length;k++){
@@ -20000,7 +20003,7 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
   function send(){tm=0;if(dead)return;try{
     var it=build();if(!it)return;
     var s=JSON.stringify({items:it});if(s===dsig)return;dsig=s;
-    ready=it.length>2;H.data(s)}catch(e){}}
+    ready=it.some(function(x){return x.k==='r'});H.data(s)}catch(e){}}
   function soon(){if(!tm)tm=setTimeout(send,350)}
   function want(){
     if(document.hidden)return null;
@@ -20035,7 +20038,8 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
       else if(k==='info'){leave();if(typeof handleHeroInfo==='function')handleHeroInfo()}
       else if(k==='see')this.see(a);
       else if(k==='dot'){if(typeof goHero==='function')goHero(+a)}
-      else if(k==='renew'){var l=$('statusBar').querySelector('a');if(l){leave();l.click()}}},
+      else if(k==='renew'){var l=$('statusBar').querySelector('a');if(l){leave();l.click()}}
+      else if(k==='clk'){var t=document.querySelector('[data-nhid="'+a+'"]');if(t){leave();t.click()}}},
     fail:function(){dead=true;window.PP_NATIVE_HOME=false;leave()}};
   try{var _bg=window.bnGo;if(typeof _bg==='function'){window.bnGo=function(t){if(t!=='home')leave();return _bg.apply(this,arguments)}}}catch(e){}
   try{var mo=new MutationObserver(soon),op={childList:true,subtree:true,attributes:true,characterData:true,attributeFilter:['style','class','src']},z;
