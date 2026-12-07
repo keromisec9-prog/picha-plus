@@ -17488,7 +17488,7 @@ body.pp-in-profile #serCreator{cursor:default}
 (function () {
   if (window._homePtr2) return; window._homePtr2 = true;
   var DEAD = 40, RES = 0.4, TH = 80, MAX = 100, TOP = 96, C = 2 * Math.PI * 17;
-  window._ppHomeGo = function () { if (!busy) go(); };
+  window._ppHomeGo = function () { if (!busy) go(); var t0 = Date.now(), iv = setInterval(function () { if ((!busy && Date.now() - t0 > 500) || Date.now() - t0 > 8000) { clearInterval(iv); try { window.PichaHome.refreshDone() } catch (e) {} } }, 150); };
   var y0 = 0, x0 = 0, armed = false, pulling = false, busy = false, ready = false, pull = 0;
   document.documentElement.style.overscrollBehaviorY = 'contain';
   var el = document.createElement('div');
