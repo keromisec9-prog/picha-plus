@@ -17572,6 +17572,20 @@ body.pp-in-profile #serCreator{cursor:default}
     window._ppReloading = true; busy = true;
     ring.style.display = 'none'; arrow.style.display = 'none'; spin.style.display = 'block';
     place(TH * 0.8, true);
+    if (window.PichaApp && typeof loadContent === 'function') {
+      var fin = false;
+      function done() { if (fin) return; fin = true; window._ppReloading = false; busy = false; ready = false; ring.style.display = ''; arrow.style.display = ''; spin.style.display = 'none'; place(0, true); }
+      setTimeout(done, 8000);
+      (async function () {
+        try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('pp_cat') === 0) localStorage.removeItem(k); }); } catch (x) {}
+        try { if ('serviceWorker' in navigator) { var r = await navigator.serviceWorker.getRegistration(); if (r) r.update().catch(function () {}); } } catch (x) {}
+        window._ppCatReloaded = false;
+        try { clearInterval(heroTimer); } catch (x) {}
+        try { await loadContent(); } catch (x) {}
+        done();
+      })();
+      return;
+    }
     var fired = false;
     function reloadNow() { if (fired) return; fired = true; try { if (window.PichaApp) sessionStorage.setItem('pp_cov', '1'); } catch (e) {} window._ppReloading = true; try { location.replace(location.href.split('#')[0]); } catch (e) { location.reload(); } }
     setTimeout(reloadNow, 2500);
