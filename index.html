@@ -3441,6 +3441,15 @@ html[data-theme="light"] .rc-pack.sel{background:#fff6dc}
 body:has(#bnForYouPage[style*="display: block"]) #hero{content-visibility:hidden;contain-intrinsic-size:auto 345px}
 #main:has(> #bnForYouPage[style*="display: block"]) > .content-section:not(#bnForYouPage){content-visibility:hidden;contain-intrinsic-size:auto 300px}
 </style>
+<style id="pp-nh0-css">html.pp-nh0 #hero,html.pp-nh0 #main,html.pp-nh0 #statusBar{opacity:0!important}</style>
+<script id="pp-nh0-js">
+(function(){var d=document.documentElement,ever=false,t0=Date.now();
+window.__ppNh0Off=function(){d.classList.remove('pp-nh0')};
+try{if(window.PichaApp)d.classList.add('pp-nh0')}catch(e){}
+var iv=setInterval(function(){if(window.__ppNhOn)ever=true;
+if(ever||!d.classList.contains('pp-nh0')){clearInterval(iv);return}
+if(Date.now()-t0>6000){clearInterval(iv);d.classList.remove('pp-nh0')}},300)})();
+</script>
 </head>
 <div id="g_id_onload" data-client_id="37619691033-cjjhb99r0d9tojuqtea8knpo8f6ninid.apps.googleusercontent.com" data-callback="handleOneTap" data-auto_prompt="true" data-cancel_on_tap_outside="false"></div>
 <body>
@@ -20115,8 +20124,8 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
           .catch(function(){try{H.prevFail(id,0)}catch(e){}})
       }catch(e){try{H.prevFail(id,0)}catch(x){}}},
     mute:function(){try{setPreviewSoundPref(mutedNow())}catch(e){}try{H.prevMuted(mutedNow()?1:0)}catch(e){}},
-    fail:function(){dead=true;window.PP_NATIVE_HOME=false;leave()},
-    gone:function(){if(on){on=false;gk='';window.__ppNhOn=false;document.documentElement.classList.remove('pp-nh')}}};
+    fail:function(){dead=true;window.PP_NATIVE_HOME=false;try{window.__ppNh0Off()}catch(e){}leave()},
+    gone:function(){try{window.__ppNh0Off()}catch(e){}if(on){on=false;gk='';window.__ppNhOn=false;document.documentElement.classList.remove('pp-nh')}}};
   try{var _bg=window.bnGo;if(typeof _bg==='function'){window.bnGo=function(t){if(t!=='home')leave();else{try{if(on)H.top()}catch(e){}}return _bg.apply(this,arguments)}}}catch(e){}
   try{var mo=new MutationObserver(function(rl){
       for(var i=0;i<rl.length;i++){var t=rl[i].target;if(t&&t.nodeType!==1)t=t.parentNode;var c=(t&&t.closest)?t.closest('.card'):null;if(c)dirty.add(c)}
