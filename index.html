@@ -3452,6 +3452,14 @@ var iv=setInterval(function(){if(window.__ppNhOn)ever=true;
 if(ever||!d.classList.contains('pp-nh0')){clearInterval(iv);return}
 if(Date.now()-t0>6000){clearInterval(iv)}},300)})();
 </script>
+<script id="pp-dbg-js">
+document.addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');
+d.style.cssText='position:fixed;left:0;right:0;bottom:70px;z-index:99999;font:10px monospace;color:#0f0;background:rgba(0,0,0,.85);padding:3px;pointer-events:none;white-space:pre-wrap';
+document.body.appendChild(d);
+setInterval(function(){try{var f=document.getElementById('bnForYouPage');if(!f){d.textContent='no bnForYouPage';return}
+var bad='none',n=f;while(n&&n.nodeType===1){var c=getComputedStyle(n);if(c.display==='none'||c.visibility==='hidden'||parseFloat(c.opacity)<1){bad=(n.id||n.tagName)+' d='+c.display+' v='+c.visibility+' o='+c.opacity;break}n=n.parentElement}
+d.textContent='tab='+(typeof _bnActive!=='undefined'?_bnActive:'?')+' html.class='+document.documentElement.className+'\nforyou: disp='+f.style.display+' kids='+f.children.length+' h='+f.offsetHeight+'\nfirst hidden ancestor: '+bad}catch(e){d.textContent='err '+e}},500)});
+</script>
 </head>
 <div id="g_id_onload" data-client_id="37619691033-cjjhb99r0d9tojuqtea8knpo8f6ninid.apps.googleusercontent.com" data-callback="handleOneTap" data-auto_prompt="true" data-cancel_on_tap_outside="false"></div>
 <body>
