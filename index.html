@@ -3806,7 +3806,7 @@ function saveProgress(id, pos, dur, forceSync, title) {
 <!-- NAV -->
 <div class="nav-gradient"></div>
 <nav class="nav" id="nav">
-  <a href="#" class="logo" onclick="scrollToTop()"><img src="nav-logo-v6.png" class="logo-wordmark" alt="MyPicha+" width="137" height="31"/></a>
+  <a href="#" class="logo" onclick="ppLogoTap();return false"><img src="nav-logo-v6.png" class="logo-wordmark" alt="MyPicha+" width="137" height="31"/></a>
 
   <ul class="nav-links">
     <li><a href="#" onclick="scrollToTop()">Home</a></li>
@@ -9299,7 +9299,13 @@ function filterByVJ(vj, btn) {
   }
 }
 
+window.ppLogoTap = function () {
+  try { if (typeof _bnActive !== 'undefined' && _bnActive !== 'home' && typeof bnGo === 'function') { bnGo('home'); return; } } catch (e) {}
+  try { if (window.__ppNhOn && window.PichaHome && window.PichaHome.top) window.PichaHome.top(); } catch (e) {}
+  try { scrollToTop(); } catch (e) {}
+};
 function showToast(msg, type = '') {
+  if (window.__ppNhOn && window.PichaHome && window.PichaHome.toast) { try { window.PichaHome.toast(String(msg)); return; } catch (e) {} }
   document.querySelectorAll('.toast').forEach(t => t.remove());
   const t = document.createElement('div');
   t.className = `toast ${type}`;
