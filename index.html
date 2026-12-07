@@ -3441,12 +3441,13 @@ html[data-theme="light"] .rc-pack.sel{background:#fff6dc}
 body:has(#bnForYouPage[style*="display: block"]) #hero{content-visibility:hidden;contain-intrinsic-size:auto 345px}
 #main:has(> #bnForYouPage[style*="display: block"]) > .content-section:not(#bnForYouPage){content-visibility:hidden;contain-intrinsic-size:auto 300px}
 </style>
-<style id="pp-nh0-css">html.pp-nh0 #hero,html.pp-nh0 #main,html.pp-nh0 #statusBar{opacity:0!important}</style>
+<style id="pp-nh0-css">html.pp-nh0 #hero,html.pp-nh0 #main,html.pp-nh0 #statusBar{opacity:0!important}html.pp-cov{background:#000}html.pp-cov body{visibility:hidden!important}</style>
 <style id="pp-nh0-anim">@keyframes ppSlideUp{from{transform:translateY(18px)}to{transform:none}}html.pp-nh0 .modal-box{animation:ppSlideUp .2s cubic-bezier(.2,.8,.2,1)!important}</style>
 <script id="pp-nh0-js">
 (function(){var d=document.documentElement,ever=false,t0=Date.now();
 window.__ppNh0Off=function(){};document.addEventListener('DOMContentLoaded',function(){try{if(window.PichaApp)d.classList.add('pp-nh0')}catch(e){}});
 try{if(window.PichaApp)d.classList.add('pp-nh0')}catch(e){}
+try{if(window.PichaApp&&sessionStorage.getItem('pp_cov')){d.classList.add('pp-cov');var ct=Date.now(),cs=0,ci=0;var fin=function(){clearInterval(ci);d.classList.remove('pp-cov');try{sessionStorage.removeItem('pp_cov')}catch(e){}};ci=setInterval(function(){var n=Date.now();if(window.__ppNhOn){if(!cs)cs=n;if(n-cs>350)fin()}else if(n-ct>4000)fin()},50)}}catch(e){}
 var iv=setInterval(function(){if(window.__ppNhOn)ever=true;
 if(ever||!d.classList.contains('pp-nh0')){clearInterval(iv);return}
 if(Date.now()-t0>6000){clearInterval(iv)}},300)})();
@@ -17569,7 +17570,7 @@ body.pp-in-profile #serCreator{cursor:default}
     ring.style.display = 'none'; arrow.style.display = 'none'; spin.style.display = 'block';
     place(TH * 0.8, true);
     var fired = false;
-    function reloadNow() { if (fired) return; fired = true; window._ppReloading = true; try { location.replace(location.href.split('#')[0]); } catch (e) { location.reload(); } }
+    function reloadNow() { if (fired) return; fired = true; try { if (window.PichaApp) sessionStorage.setItem('pp_cov', '1'); } catch (e) {} window._ppReloading = true; try { location.replace(location.href.split('#')[0]); } catch (e) { location.reload(); } }
     setTimeout(reloadNow, 2500);
     (async function () {
       var t0 = Date.now();
