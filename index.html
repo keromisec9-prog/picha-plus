@@ -21087,9 +21087,9 @@ function profHTML(){var g='';for(var i=0;i<6;i++)g+=b('100%','46vw','8px');
  +row(b('28%','40px','8px')+b('28%','40px','8px')+b('28%','40px','8px'),10,'justify-content:center;margin:18px 0')
  +row(b('22%','16px','6px')+b('22%','16px','6px'),20,'margin-bottom:14px')+'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">'+g+'</div></div>'}
 var cur=null,timer=0;
-function hide(now){clearInterval(timer);var e=cur;cur=null;if(!e)return;if(now){e.remove();return}e.style.opacity='0';setTimeout(function(){e.remove()},170)}
+function hide(now){clearInterval(timer);if(!now){try{if(window.PichaHome&&PichaHome.skelHide)PichaHome.skelHide()}catch(x){}}var e=cur;cur=null;if(!e)return;if(now){e.remove();return}e.style.opacity='0';setTimeout(function(){e.remove()},170)}
 function show(html,modalId,imgId){
- hide(true);var e=document.createElement('div');e.id='ppSk';e.innerHTML=html;document.body.appendChild(e);cur=e;
+ hide(true);var e=document.createElement('div');e.id='ppSk';if(window.PichaApp){e={style:{},remove:function(){}}}else{e.innerHTML=html;document.body.appendChild(e)}cur=e;
  var t0=Date.now();
  timer=setInterval(function(){var m=document.getElementById(modalId),im=imgId&&document.getElementById(imgId),el=Date.now()-t0;
   var closed=!m||!m.classList.contains('active');
