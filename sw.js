@@ -1,4 +1,4 @@
-const CACHE_NAME = 'picha-plus-20261208-090229';
+const CACHE_NAME = 'picha-plus-20261208-090924';
 const APP_SHELL = [
   '/',
   '/index.html',
