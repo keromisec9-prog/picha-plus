@@ -7081,12 +7081,14 @@ function renderMyListRow() {
   if (!visibleList.length) { section.style.display = 'none'; return; }
   section.style.display = 'block';
   row.innerHTML = visibleList.map(item => createCard(item)).join('');
+  try { if (window._ppResend) window._ppResend(); } catch (e) {}
 }
 
 function showMyList() {
   toggleUserMenu(true);
   renderMyListRow();
   document.getElementById('myListSection')?.scrollIntoView({ behavior: 'smooth' });
+  if (window.PichaApp && window.PichaHome && window.PichaHome.scrollToRow) setTimeout(function () { try { window.PichaHome.scrollToRow('myListRow'); } catch (e) {} }, 450);
 }
 
 // ── CONTINUE WATCHING ─────────────────────────────────────────────────────────
@@ -20173,6 +20175,7 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
     var c=navigator.connection;if(c&&(c.saveData||/(^|-)2g$/.test(c.effectiveType||'')))return false;
     return true}
   function mutedNow(){try{return(typeof _fyPreviewMuted!=='undefined')?_fyPreviewMuted:true}catch(e){return true}}
+  window._ppResend=function(){dsig='';soon()};
   window._ppHm={
     tap:function(id,i){var r=$(id),k,n=-1,c=null,im;if(!r)return;
       for(k=0;k<r.children.length;k++){if(r.children[k].classList.contains('card')&&++n===i){c=r.children[k];break}}
