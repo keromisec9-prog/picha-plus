@@ -7080,7 +7080,7 @@ function renderMyListRow() {
     : myList;
   if (!visibleList.length) { section.style.display = 'none'; return; }
   section.style.display = 'block';
-  row.innerHTML = visibleList.map(item => createCard(item)).join('');
+  row.innerHTML = visibleList.slice().reverse().map(item => createCard(item)).join('');
   try { if (window._ppResend) window._ppResend(); } catch (e) {}
 }
 
