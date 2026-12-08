@@ -3455,6 +3455,19 @@ if(Date.now()-t0>6000){clearInterval(iv)}},300)})();
 <script id="pp-guard-js">
 setInterval(function(){try{if(typeof _bnActive!=='undefined'&&_bnActive!=='home'){var c=document.documentElement.classList;c.remove('pp-nh');c.remove('pp-nh0')}}catch(e){}},250);
 </script>
+<style id="pp-hold-css">html.pp-hold.pp-hold #hero,html.pp-hold.pp-hold #main,html.pp-hold.pp-hold #statusBar{opacity:1!important}</style>
+<script id="pp-hold-js">
+document.addEventListener('DOMContentLoaded',function(){
+var dd=document.getElementById('userDropdown');if(!dd||!window.PichaApp)return;
+var d=document.documentElement,iv=0,was=false;
+function release(){var t0=Date.now(),cs=0;clearInterval(iv);iv=setInterval(function(){var n=Date.now();
+if(window.__ppNhOn){if(!cs)cs=n;if(n-cs>450){clearInterval(iv);d.classList.remove('pp-hold')}}
+else if(n-t0>3000){clearInterval(iv);d.classList.remove('pp-hold')}},50)}
+new MutationObserver(function(){var o=dd.classList.contains('open');
+if(o&&!was){was=true;clearInterval(iv);d.classList.add('pp-hold')}
+else if(!o&&was){was=false;release()}}).observe(dd,{attributes:true,attributeFilter:['class']});
+});
+</script>
 </head>
 <div id="g_id_onload" data-client_id="37619691033-cjjhb99r0d9tojuqtea8knpo8f6ninid.apps.googleusercontent.com" data-callback="handleOneTap" data-auto_prompt="true" data-cancel_on_tap_outside="false"></div>
 <body>
@@ -8889,9 +8902,6 @@ window._ppMenuAct=function(k){try{
   else if(k==='studio')location.href='studio.html';else if(k==='out')signOut();
 }catch(e){}};
 function toggleUserMenu(forceClose = false) {
-  if (window.PichaApp && window.__ppNhOn && window.PichaHome && window.PichaHome.menu) {
-    try { if (forceClose) window.PichaHome.menuHide(); else window.PichaHome.menu(window._ppMenuData()); return; } catch (e) {}
-  }
   const d = document.getElementById('userDropdown');
   if (forceClose) { d.classList.remove('open'); return; }
   d.classList.toggle('open');
