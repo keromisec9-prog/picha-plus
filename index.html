@@ -8917,7 +8917,7 @@ d.classList.remove('open');d.style.visibility='';
 window._ppMenuRows=rows.map(function(a){return a[0]});
 rows.forEach(function(a,i){add({mi:i},a[1])});
 Promise.race([Promise.all(jobs),new Promise(function(r){setTimeout(r,700)})]).then(function(){cb(JSON.stringify({x:R.left,y:R.top,w:R.width,h:R.height,bx:bx}))})};
-window._ppMenuTap=function(i){var el=(window._ppMenuRows||[])[i];if(!el)return;window.__ppMenuTapping=true;try{el.click()}catch(e){}finally{window.__ppMenuTapping=false}};
+window._ppMenuTap=function(i){var el=(window._ppMenuRows||[])[i];if(!el)return;if(/studio\.html/.test(el.getAttribute('onclick')||'')){window.__ppRefreshing=Date.now();try{window.PichaHome.hide()}catch(e){}}window.__ppMenuTapping=true;try{el.click()}catch(e){}finally{window.__ppMenuTapping=false}};
 })();
 function toggleUserMenu(forceClose = false) {
   if (window.__ppMenuTapping) return;
