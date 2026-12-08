@@ -20175,7 +20175,7 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
     var c=navigator.connection;if(c&&(c.saveData||/(^|-)2g$/.test(c.effectiveType||'')))return false;
     return true}
   function mutedNow(){try{return(typeof _fyPreviewMuted!=='undefined')?_fyPreviewMuted:true}catch(e){return true}}
-  window._ppResend=function(){soon()};window._ppDbg=function(){var it=build();return it?(it.length+' items; '+it.filter(function(x){return /mylist/i.test(x.id)}).map(function(x){return x.k+':'+x.id}).join(',')):'build=null'};
+  window._ppResend=function(){soon()};window._ppSpecN=function(){var it=build(),r=it&&it.filter(function(x){return x.id==='myListRow'})[0];return r&&r.cards?r.cards.length:-1};window._ppDbg=function(){var it=build();return it?(it.length+' items; '+it.filter(function(x){return /mylist/i.test(x.id)}).map(function(x){return x.k+':'+x.id}).join(',')):'build=null'};
   window._ppHm={
     tap:function(id,i){var r=$(id),k,n=-1,c=null,im;if(!r)return;
       for(k=0;k<r.children.length;k++){if(r.children[k].classList.contains('card')&&++n===i){c=r.children[k];break}}
@@ -21073,7 +21073,7 @@ document.addEventListener('DOMContentLoaded',function(){if(!window.PichaApp)retu
 d.style.cssText='position:fixed;left:0;right:0;bottom:70px;z-index:99999;font:10px monospace;color:#0f0;background:rgba(0,0,0,.85);padding:3px;pointer-events:none;white-space:pre-wrap';
 document.body.appendChild(d);
 setInterval(function(){try{var sec=document.getElementById('myListSection'),row=document.getElementById('myListRow');
-d.textContent='myList='+(typeof myList!=='undefined'?myList.length:'?')+' sec='+(sec?sec.style.display:'none')+' cards='+(row?row.querySelectorAll('.card').length:'-')+' h='+(sec?sec.offsetHeight:'-')+'\nspec: '+(window._ppDbg?window._ppDbg():'?')}catch(e){d.textContent='err '+e}},800)});
+d.textContent=(function(){try{var q=JSON.parse(localStorage.getItem('pichaplus_ml_q')||'[]'),l=myList[myList.length-1];return 'last='+(l?String(l.id)+' '+String(l.title||l.name||'').slice(0,16):'-')+' specCards='+(window._ppSpecN?window._ppSpecN():'?')+' q='+q.length+' fails='+(window._mlFails||0)+' synced='+_ML.synced+' busy='+_ML.busy+' tok='+(localStorage.getItem('pichaplus_session')?1:0)+'\n'}catch(e){return 'x '+e+'\n'}})()+'myList='+(typeof myList!=='undefined'?myList.length:'?')+' sec='+(sec?sec.style.display:'none')+' cards='+(row?row.querySelectorAll('.card').length:'-')+' h='+(sec?sec.offsetHeight:'-')+'\nspec: '+(window._ppDbg?window._ppDbg():'?')}catch(e){d.textContent='err '+e}},800)});
 </script>
 <script id="pp-sk2-js">
 (function(){
