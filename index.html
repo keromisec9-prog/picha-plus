@@ -21077,6 +21077,7 @@ function homeGap(){try{
  if(window.__ppNhOn)return;
  var co=document.getElementById('categoryOverlay');if(co&&co.classList.contains('active'))return;
  var pm=document.getElementById('playerModal');if(pm&&pm.classList.contains('active'))return;
+ if(document.querySelector('#main .card:not(.skeleton-card)'))return;
  call('skelHome')}catch(e){}}
 function wrap(){
  ['closeInfo','closeSeries'].forEach(function(n){var o=window[n];if(typeof o==='function'&&!o.__sk3){window[n]=function(){var r=o.apply(this,arguments);try{homeGap()}catch(e){}return r};window[n].__sk3=1}});
