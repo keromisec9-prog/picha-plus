@@ -20190,7 +20190,7 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
       else if(k==='info'){leave();if(typeof handleHeroInfo==='function')handleHeroInfo()}
       else if(k==='dot'){if(typeof goHero==='function')goHero(+a)}
       else if(k==='renew'){var l=$('statusBar').querySelector('a');if(l){leave();l.click()}}
-      else if(k==='clk'){var t=document.querySelector('[data-nhid="'+a+'"]');if(t){leave();t.click()}}},
+      else if(k==='clk'){var t=document.querySelector('[data-nhid="'+a+'"]');if(t){if(t.closest&&t.closest('#vjPills')){window.__ppHold=Date.now()+2500}else{leave()}t.click()}}},
     prev:function(id){
       try{
         if(!prevOk()){H.prevFail(id,1);return}
