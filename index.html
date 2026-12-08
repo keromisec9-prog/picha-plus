@@ -7054,7 +7054,7 @@ function toggleMyList(item, btn) {
     } else {
       empty.style.display = 'none';
       const TMDB_IMG = window.TMDB_IMG || 'https://image.tmdb.org/t/p/';
-      grid.innerHTML = myList.map(item => {
+      grid.innerHTML = myList.slice().reverse().map(item => {
         const title = item.title || item.name || '';
         const poster = item._customPoster || (item.poster_path ? `${TMDB_IMG}w300${item.poster_path}` : null);
         const regIdx = registerItem(item);
@@ -12566,7 +12566,7 @@ function bnOpenSaved() {
     empty.style.display = 'block';
   } else {
     empty.style.display = 'none';
-    grid.innerHTML = myList.map(item => {
+    grid.innerHTML = myList.slice().reverse().map(item => {
       const title = item.title || item.name || '';
       const poster = item._customPoster || (item.poster_path ? `${TMDB_IMG}w300${item.poster_path}` : null);
       const regIdx = registerItem(item);
