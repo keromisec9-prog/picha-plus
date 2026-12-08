@@ -8875,7 +8875,23 @@ async function signOut() {
   showToast('Signed out successfully');
 }
 
+window._ppMenuData=function(){
+  var sb=document.getElementById('subStatusItem'),L=((sb&&sb.innerText)||'').split('\n').map(function(x){return x.trim()}).filter(Boolean);
+  var subbed=L.length>0&&!/not subscribed/i.test(L[0]);
+  var cr=document.getElementById('navCoinRow'),cb=document.getElementById('navCoinBal'),ac=document.getElementById('acctSettingsMenuItem');
+  return JSON.stringify({subbed:subbed,t:L[0]||'',s:subbed?(L[1]||''):'',s2:subbed?(L[2]||''):'',
+    coin:(cr&&cr.style.display!=='none'&&cb)?cb.textContent.trim():'',acct:!!(ac&&ac.style.display!=='none')});
+};
+window._ppMenuFail=function(){var d=document.getElementById('userDropdown');if(d)d.classList.toggle('open')};
+window._ppMenuAct=function(k){try{
+  if(k==='list')showMyList();else if(k==='hist')openContinueWatchingAll();else if(k==='coins')openRecharge();
+  else if(k==='plan')showPaywall();else if(k==='acct')openAccountSettings();
+  else if(k==='studio')location.href='studio.html';else if(k==='out')signOut();
+}catch(e){}};
 function toggleUserMenu(forceClose = false) {
+  if (window.PichaApp && window.__ppNhOn && window.PichaHome && window.PichaHome.menu) {
+    try { if (forceClose) window.PichaHome.menuHide(); else window.PichaHome.menu(window._ppMenuData()); return; } catch (e) {}
+  }
   const d = document.getElementById('userDropdown');
   if (forceClose) { d.classList.remove('open'); return; }
   d.classList.toggle('open');
