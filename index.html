@@ -17626,7 +17626,7 @@ body.pp-in-profile #serCreator{cursor:default}
       function done() { if (fin) return; fin = true; window._ppReloading = false; busy = false; ready = false; ring.style.display = ''; arrow.style.display = ''; spin.style.display = 'none'; place(0, true); }
       setTimeout(done, 8000);
       (async function () {
-        try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('pp_cat') === 0) localStorage.removeItem(k); }); } catch (x) {}
+        try { localStorage.setItem('pp_cat_t', '0'); } catch (x) {}
         try { if ('serviceWorker' in navigator) { var r = await navigator.serviceWorker.getRegistration(); if (r) r.update().catch(function () {}); } } catch (x) {}
         window._ppCatReloaded = false;
         try { clearInterval(heroTimer); } catch (x) {}
