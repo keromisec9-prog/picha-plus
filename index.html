@@ -20162,7 +20162,7 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
     if(dead)return;
     if(window.__ppRefreshing&&Date.now()-window.__ppRefreshing<8000)return;
     var g=want();
-    if(!g){leave();return}
+    if(!g){if(window.__ppHold&&Date.now()<window.__ppHold)return;leave();return}
     if(!ready){send();return}
     if(on){try{H.alive()}catch(e){}}
     var k=Math.round(g.top)+','+Math.round(g.h);
@@ -20209,6 +20209,7 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
       for(var i=0;i<rl.length;i++){var t=rl[i].target;if(t&&t.nodeType!==1)t=t.parentNode;var c=(t&&t.closest)?t.closest('.card'):null;if(c)dirty.add(c)}
       soon()}),op={childList:true,subtree:true,attributes:true,characterData:true,attributeFilter:['style','class','src']},z;
     ['main','hero','statusBar'].forEach(function(i){z=$(i);if(z)mo.observe(z,op)})}catch(e){}
+  try{var _f=window.filterByVJ;if(typeof _f==='function'&&!_f.__h){window.filterByVJ=function(){window.__ppHold=Date.now()+2500;return _f.apply(this,arguments)};window.filterByVJ.__h=1}}catch(e){}
   soon();setInterval(tick,60);
 })();
 </script>
