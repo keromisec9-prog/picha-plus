@@ -12085,6 +12085,7 @@ function _faHide() {
   _faCur = null;
 }
 async function _faPlay(el, retry) {
+  if (window._ppFeedNatOn) return;
   _faHide();
   var gen = _faGen, id = el.dataset.previewId, tv = el.dataset.tv === '1';
   var ep = (typeof _fySeriesEpCycle === 'number') ? _fySeriesEpCycle : 0;
@@ -12187,6 +12188,7 @@ try {
   }).observe(document.body, { childList: true });
 } catch (e) {}
 function _faEval() {
+  if (window._ppFeedNatOn) { _faHide(); return; }
   if (_faPaused && !_faBlocked()) _faPaused = false;
   if (_faPaused || !_faNetOk()) { _faHide(); return; }
   var best = _faPickNext();
@@ -12273,6 +12275,7 @@ function _faStop() {
 }
 function _faPause() { _faPaused = true; _faHide(); }
 function _faResume() {
+  if (window._ppFeedNatOn) return;
   if (!_faPaused) return;
   _faPaused = false;
   clearTimeout(_faSettle); _faSettle = setTimeout(_faEval, FA_SETTLE_MS);
