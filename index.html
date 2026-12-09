@@ -18393,6 +18393,62 @@ window._mpfWatchFull=function(idx){
       c.style.color = on ? '#e5b93c' : 'rgba(255,255,255,0.72)';
     }
   }
+  var shIt=null,shM=null,shMO=null;
+  function shPush(){
+    var it=shIt,m=shM,P=window.PichaFeedN;
+    if(!it||!m||!P||!P.sheetState)return;
+    var sv=0,lk=0,sN='',lN='';
+    try{sv=myList.some(function(x){return x.id===it.id})?1:0}catch(e){}
+    try{lk=liked.includes(it.id)?1:0}catch(e){}
+    try{var a=m.querySelector('.ffm-sn');if(a&&a.style.display!=='none')sN=a.textContent||''}catch(e){}
+    try{var b=m.querySelector('.ffm-ln');if(b&&b.style.display!=='none')lN=b.textContent||''}catch(e){}
+    try{P.sheetState(sv,lk,sN,lN)}catch(e){}
+  }
+  function shEnd(){shIt=null;shM=null;if(shMO){try{shMO.disconnect()}catch(e){}shMO=null}}
+  function shLeave(){try{window._ppFn.sheetLeave()}catch(e){}}
+  function shLeaveIfModal(){
+    try{if(document.querySelector('.modal-overlay.active')){try{window.PichaFeedN.sheetClose()}catch(e){}shEnd();shLeave()}}catch(e){}
+  }
+  window._ppFeedSheet={
+    open:function(idx){
+      try{
+        var it=null;try{it=getItem(idx)}catch(e){}
+        var P=window.PichaFeedN;
+        if(!it||!P||!P.sheetOpen)return false;
+        shEnd();
+        var sv=false,lk=false;
+        try{sv=myList.some(function(x){return x.id===it.id})}catch(e){}
+        try{lk=liked.includes(it.id)}catch(e){}
+        var m=document.createElement('div');
+        m.innerHTML='<div class="ffm-s"><button type="button" data-a="list" style="display:flex;align-items:center;">'+(sv?BM_ON:BM_ADD)+'<span>'+(sv?'Remove from My List':'Add to My List')+'</span><span class="ffm-sn" style="'+PILL+(sv?PILL_G:'')+'"></span></button>'+
+          '<button type="button" data-a="like" style="display:flex;align-items:center;"><span class="ffm-h"></span><span class="ffm-ll">'+(lk?'Unlike':'Like')+'</span><span class="ffm-ln" style="'+PILL+(lk?PILL_R:'')+'"></span></button></div>';
+        shIt=it;shM=m;
+        try{shMO=new MutationObserver(function(){setTimeout(shPush,0)});shMO.observe(m,{subtree:true,childList:true,attributes:true,characterData:true})}catch(e){}
+        P.sheetOpen(String(it.title||it.name||''),sv?1:0,lk?1:0);
+        setTimeout(function(){try{if(shM===m)ffmCounts(m,it)}catch(e){}},0);
+        return true;
+      }catch(e){return false}
+    },
+    act:function(a){
+      var it=shIt,m=shM;
+      try{
+        if(a==='play'){
+          if(!it)return;
+          var locked=!!(it.isUgandan&&!session.hasAfricanAccess());
+          shEnd();
+          if(locked){showAfricanUpgradeToast();return}
+          shLeave();
+          handleCardPlay(it);
+        }else if(!it||!m){return}
+        else if(a==='list'){ffmList(m,it);shPush();setTimeout(shLeaveIfModal,60)}
+        else if(a==='like'){
+          if(!session.isLoggedIn()){try{window.PichaFeedN.sheetClose()}catch(e){}shEnd();shLeave();openSignin();return}
+          ffmLike(m,it);shPush();
+        }
+      }catch(e){}
+    },
+    close:function(){shEnd()}
+  };
   function menu(idx){
     var it = null; try { it = getItem(idx); } catch(e){}
     if (!it) return;
@@ -20377,7 +20433,7 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
       if(!on){try{if(typeof _faPause==='function')_faPause()}catch(e){}}
       on=true;gk=k;H.show(g.top,g.h,0);document.documentElement.classList.add('pp-nf')}}
   window._ppFn={
-    act:function(k,a){
+    sheetLeave:function(){try{leave()}catch(e){}},act:function(k,a){
       var lst=$('ffList'),box=$('fyFeed'),i,c,im,ts,cs,kb,fb;
       if(k==='tab'){if(a==='feed')return;leave();try{fyTab(a)}catch(e){}return}
       if(k==='chip'){cs=box?box.querySelectorAll('.ff-ch [data-c]'):[];for(i=0;i<cs.length;i++)if(cs[i].getAttribute('data-c')===a){rs=1;cs[i].click();break}return}
@@ -20387,7 +20443,7 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
           c=ts[i].closest('.ff-c');im=ts[i].querySelector('img');
           var locked=!!(im&&/brightness/.test(im.getAttribute('style')||''));
           if(k==='open'){if(!locked)leave();ts[i].click()}
-          else{kb=c&&c.querySelector('.ff-k');if(kb){leave();kb.click()}}
+          else{kb=c&&c.querySelector('.ff-k');if(kb){if(!(k==='menu'&&window._ppFeedSheet&&_ppFeedSheet.open(parseInt(kb.getAttribute('data-i'),10)))){leave();kb.click()}}}
           return}
         return}
       if(k==='fp'||k==='fpf'){
