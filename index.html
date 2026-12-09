@@ -20304,7 +20304,7 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
   function cardItem(c,pid){
     var e=cache.get(c);
     if(e&&e.w===innerWidth&&!dirty.has(c))return e.it;
-    cidx=pid;var it=plain(c,'c:'+pid);
+    cidx=pid;var it=plain(c,'c:'+pid);try{var tt=c.querySelector('.ff-t[data-preview-id]');if(tt){it.pv=tt.getAttribute('data-preview-id')||'';it.tv=tt.getAttribute('data-tv')==='1'?1:0}}catch(e){}
     cache.set(c,{w:innerWidth,it:it});dirty.delete(c);return it}
   function stripItem(s,n){
     var e=cache.get(s);
@@ -20402,6 +20402,37 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
       soon()});
       mo.observe(p0,{childList:true,subtree:true,attributes:true,characterData:true,attributeFilter:['style','class','src']})}}catch(e){}
   soon();setInterval(tick,150);
+})();
+</script>
+<script id="pp-native-feed-prev">
+(function(){
+  var H=window.PichaFeedN;
+  if(!H||!H.prevPlay||window.PP_NATIVE_FEED===false)return;
+  function muted(){try{return(typeof _fyPreviewMuted!=='undefined')?_fyPreviewMuted:true}catch(e){return true}}
+  function ok(){
+    try{if(document.hidden)return false}catch(e){}
+    var c=navigator.connection;if(c&&(c.saveData||/(^|-)2g$/.test(c.effectiveType||'')))return false;
+    return true}
+  window._ppFnPrev={
+    prev:function(id,tv){
+      try{
+        if(!ok()){H.prevFail(id,1);return}
+        var ep=(typeof _fySeriesEpCycle==='number')?_fySeriesEpCycle:0;
+        var key=tv?(id+'_ep'+ep):id;
+        var go=function(url){
+          if(!url||url.indexOf('#pvclip')<0){H.prevFail(id,0);return}
+          try{_previewCache[key]=url}catch(e){}
+          try{if(typeof _faPause==='function')_faPause()}catch(e){}
+          H.prevPlay(id,url,muted()?1:0)};
+        var u=null;try{u=_previewCache[key]}catch(e){}
+        if(u){go(u);return}
+        fetch(tv?(API+'/episode-preview?seriesId='+encodeURIComponent(id)+'&ep='+ep):(API+'/preview?id='+encodeURIComponent(id)),{headers:{'X-Session-Token':session.token,'X-Device-Id':getDeviceId()}})
+          .then(function(r){return r.json()})
+          .then(function(d){if(!d||!d.url)throw 0;go(d.url)})
+          .catch(function(){try{H.prevFail(id,0)}catch(e){}})
+      }catch(e){try{H.prevFail(id,0)}catch(x){}}},
+    mute:function(){try{setPreviewSoundPref(muted())}catch(e){}try{H.prevMuted(muted()?1:0)}catch(e){}}
+  };
 })();
 </script>
 <script id="pp-bnav-hide">
