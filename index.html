@@ -8922,7 +8922,7 @@ window._ppMenuTap=function(i){var el=(window._ppMenuRows||[])[i];if(!el)return;i
 })();
 function toggleUserMenu(forceClose = false) {
   if (window.__ppMenuTapping) return;
-  if (window.PichaApp && window.__ppNhOn && window.PichaHome && window.PichaHome.menu) {
+  if (window.PichaApp && (window.__ppNhOn || window._ppFeedNatOn) && window.PichaHome && window.PichaHome.menu) {
     try { if (forceClose) { window.PichaHome.menuHide(); return; } window._ppMenuSpec(function (j) { try { window.PichaHome.menu(j); } catch (e) { window._ppMenuFail(); } }); return; } catch (e) {}
   }
   const d = document.getElementById('userDropdown');
@@ -9359,7 +9359,7 @@ window.ppLogoTap = function () {
   try { scrollToTop(); } catch (e) {}
 };
 function showToast(msg, type = '') {
-  if (window.__ppNhOn && window.PichaHome && window.PichaHome.toast) { try { window.PichaHome.toast(String(msg)); return; } catch (e) {} }
+  if ((window.__ppNhOn || window._ppFeedNatOn) && window.PichaHome && window.PichaHome.toast) { try { window.PichaHome.toast(String(msg)); return; } catch (e) {} }
   document.querySelectorAll('.toast').forEach(t => t.remove());
   const t = document.createElement('div');
   t.className = `toast ${type}`;
