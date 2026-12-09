@@ -10005,6 +10005,7 @@ function _fyReflowTail() {
 }
 
 async function bnOpenForYou() {
+  window.__ppSettle=Date.now()+2500;
   document.getElementById('bnForYouPage').style.display = 'block';
   document.body.style.overflow = 'hidden';
   if (!_fyStats) {
@@ -12756,7 +12757,7 @@ function _vjMerge(list, f, q) {
   cr.forEach(function (c) {
     var name = c.displayName || c.username;
     var ini = name.replace(/^VJ\s+/i, '').trim().slice(0, 2).toUpperCase() || '?';
-    var av = c.avatarUrl ? '<img src="' + esc(c.avatarUrl) + '" loading="lazy" decoding="async" alt="" onerror="this.style.display=\'none\'">' : '<span>' + esc(ini) + '</span>';
+    var av = c.avatarUrl ? '<img src="' + esc(c.avatarUrl) + '" decoding="async" alt="" referrerpolicy="no-referrer" data-l="' + ('<span>' + esc(ini) + '</span>') + '" onerror="var d=this.parentNode;d.textContent=this.getAttribute(\'data-l\')">' : '<span>' + esc(ini) + '</span>';
     var w = document.createElement('div');
     w.innerHTML = '<div class="vr-row vr-cr" onclick="_vjOpenCreator(\'' + esc(c.username) + '\')"><div class="vr-av top">' + av + '</div>' +
       '<div class="vr-tx"><div class="vr-nm"><span>' + esc(name) + '</span>' + tick + '</div>' +
@@ -12866,7 +12867,7 @@ function _bnLoadFeatured() {
       window._fpList = list;
       b.innerHTML = '<div class="fp-h"><span>Featured Profiles</span><span class="fp-tag">SPONSORED</span></div><div class="fp-row">' +
         list.map(function (p, i) {
-          var av = p.avatarUrl ? '<img src="' + esc(p.avatarUrl) + '" loading="lazy" decoding="async" alt="" onerror="this.style.display=\'none\'">' : esc((p.username || '?').charAt(0).toUpperCase());
+          var av = p.avatarUrl ? '<img src="' + esc(p.avatarUrl) + '" decoding="async" alt="" referrerpolicy="no-referrer" data-l="' + (esc((p.username || '?').charAt(0).toUpperCase())) + '" onerror="var d=this.parentNode;d.textContent=this.getAttribute(\'data-l\')">' : esc((p.username || '?').charAt(0).toUpperCase());
           var fb = p.isSelf ? '' : '<button type="button" class="fp-fb">Follow</button>';
           return '<div class="fp-card' + (i === 0 ? ' first' : '') + '" data-i="' + i + '"><div class="fp-av">' + av + '</div>' +
             '<div class="fp-bd"><div class="fp-nm"><span>' + esc(p.displayName || p.username) + '</span>' + (p.verified ? _FP_TICK : '') + '</div>' +
@@ -18190,7 +18191,7 @@ window._mpfWatchFull=function(idx){
         var u = String(p.username).toLowerCase();
         fpMap[u] = p;
         var nm = p.displayName || p.username;
-        var av = p.avatarUrl ? '<img src="' + E(p.avatarUrl) + '" loading="lazy" decoding="async" alt="" onerror="this.style.display=\'none\'">' : E(String(nm).charAt(0).toUpperCase());
+        var av = p.avatarUrl ? '<img src="' + E(p.avatarUrl) + '" decoding="async" alt="" referrerpolicy="no-referrer" data-l="' + (E(String(nm).charAt(0).toUpperCase())) + '" onerror="var d=this.parentNode;d.textContent=this.getAttribute(\'data-l\')">' : E(String(nm).charAt(0).toUpperCase());
         var done = !!(p._done || p.following);
         var fb = p.isSelf ? "" : '<button type="button" class="fp-fb' + (done ? " on" : "") + '">' + (done ? "Following" : "Follow") + '</button>';
         var tt = p.titles | 0, fn = Number(p.fans) || 0;
@@ -18240,7 +18241,7 @@ window._mpfWatchFull=function(idx){
     var u = String(p.username).toLowerCase();
     fpMap[u] = p;
     var nm = p.displayName || p.username;
-    var av = p.avatarUrl ? '<img src="' + E(p.avatarUrl) + '" loading="lazy" decoding="async" alt="" onerror="this.style.display=\'none\'">' : E(String(nm).charAt(0).toUpperCase());
+    var av = p.avatarUrl ? '<img src="' + E(p.avatarUrl) + '" decoding="async" alt="" referrerpolicy="no-referrer" data-l="' + (E(String(nm).charAt(0).toUpperCase())) + '" onerror="var d=this.parentNode;d.textContent=this.getAttribute(\'data-l\')">' : E(String(nm).charAt(0).toUpperCase());
     var done = !!(p._done || p.following);
     var fb = p.isSelf ? "" : '<button type="button" class="fp-fb' + (done ? " on" : "") + '">' + (done ? "Following" : "Follow") + '</button>';
     var tt = p.titles | 0, fn = Number(p.fans) || 0;
@@ -20407,7 +20408,7 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
     if(on){on=false;gk='';try{H.hide()}catch(e){}
       }offCheck();}
   function send(){tm=0;if(dead)return;try{
-    var it=build();if(!it)return;
+    if(window.__ppSettle>Date.now()&&ready&&!rs){tm=setTimeout(send,900);return}var it=build();if(!it)return;
     var ps=it.map(function(x){return JSON.stringify(x)}),s0=ps.join('\n');if(s0===dsig&&!rs)return;
     var f=0,pp=window.__ppFPs||[];if(ready&&!rs)while(f<ps.length&&f<pp.length&&ps[f]===pp[f])f++;window.__ppFPs=ps;dsig=s0;ready=true;H.data('{"items":['+ps.slice(f).join(',')+'],"rs":'+rs+',"from":'+f+'}');rs=0}catch(e){}}
   function soon(){if(!tm)tm=setTimeout(send,350)}
