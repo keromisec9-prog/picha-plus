@@ -18103,7 +18103,7 @@ window._mpfWatchFull=function(idx){
     // Cached lists are purged as soon as their boosts end (endsMs from the server), never by refetching.
     var l = fpLive(window._fpList); if (l.length) return l; if (window._fpList && window._fpList.length) window._fpList = [];
     if (fpMem && fpMem.length) { var m = fpLive(fpMem); if (m.length) return (fpMem = m); fpMem = null; }
-    try { var c = JSON.parse(localStorage.getItem("ffFpCache") || "null"); if (c && c.items && c.items.length) { var k = fpLive(c.items); if (k.length) return (fpMem = k); localStorage.removeItem("ffFpCache"); } } catch(e){}
+    try { var c = JSON.parse(localStorage.getItem("ffFpCache") || "null"); /*ppFpTtl*/ if (c && c.t && Date.now() - c.t > 2700000) { localStorage.removeItem("ffFpCache"); c = null; } if (c && c.items && c.items.length) { var k = fpLive(c.items); if (k.length) return (fpMem = k); localStorage.removeItem("ffFpCache"); } } catch(e){}
     return [];
   }
   /* exact-time purge: the moment the earliest boost ends, drop it from every cache and redraw.
@@ -18140,7 +18140,7 @@ window._mpfWatchFull=function(idx){
   function fpFetch(){
     if (fpBusy) return;
     var l = window._fpList; if (l && l.length) return;
-    var c = null; try { c = JSON.parse(localStorage.getItem("ffFpCache") || "null"); } catch(e){}
+    var c = null; try { c = JSON.parse(localStorage.getItem("ffFpCache") || "null"); } catch(e){} if (c && c.t && Date.now() - c.t > 2700000) { try { localStorage.removeItem("ffFpCache"); } catch(e){} c = null; fpMem = null; }
     if (c && c.items && c.items.length && fpLive(c.items).length) return; if (c && c.none && Date.now() - c.t < 600000) return; // cached: no request
     fpBusy = true;
     var go = function(){
