@@ -20956,7 +20956,7 @@ setInterval(function(){var h=window._mpfHold();if(h!==last){last=h;try{_mpfNatTi
         if(!(el&&el.closest&&el.closest("input,textarea,select,[id^='mpfSeekWrap_']"))&&!hScroll(el,P)&&cur()===0){
           var nv=document.getElementById("bottomNav"),c=paneOf(0);
           var sc=P.scrollTop,pad=parseFloat(getComputedStyle(P).paddingTop)||0;
-          top=P.getBoundingClientRect().top+Math.max(c.offsetTop,sc+pad)-sc;
+          top=P.getBoundingClientRect().top+Math.max(c.offsetTop,sc+pad)-sc;var ppTr=P.querySelector(".bn-tabs-row"),ppTbB=ppTr?ppTr.getBoundingClientRect().bottom:0;if(ppTbB>top)top=ppTbB;
           hh=Math.max(200,Math.min(innerHeight,nv?nv.getBoundingClientRect().top:innerHeight)-top);
           ok=true;
         }
