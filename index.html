@@ -4814,7 +4814,7 @@ window.addEventListener('popstate', (_pe) => {
     const infoOpen = document.getElementById('infoModal')?.classList.contains('active');
     const seriesOpen = document.getElementById('seriesModal')?.classList.contains('active');
     if (infoOpen || seriesOpen) window._ppTitleClosedAt = Date.now();
-    if (infoOpen) { _clearInfoRecs(); document.getElementById('infoModal').classList.remove('active'); document.body.style.overflow = ''; currentInfoItem = null; }
+    if (infoOpen) { /*ppPrevStop*/ try { _stopModalPreview(); } catch (e) {} try { if (window._ppFeedNatOn && typeof _faHide === 'function') _faHide(); } catch (e) {} _clearInfoRecs(); document.getElementById('infoModal').classList.remove('active'); document.body.style.overflow = ''; currentInfoItem = null; }
     if (seriesOpen) { document.getElementById('seriesModal').classList.remove('active'); document.body.style.overflow = ''; currentSeries = null; }
   } else {
     document.getElementById('seriesModal')?.classList.remove('active');
