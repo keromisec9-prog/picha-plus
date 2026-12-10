@@ -19145,14 +19145,14 @@ window._fyFeedShow = function(){ var _g = document.getElementById("fyGrid"); if 
     if (!down) return;
     var mx = e.clientX - px, my = e.clientY - py;
     if (!moved && Math.abs(mx) + Math.abs(my) < 8) return;
-    moved = true; setPos(bx + mx, by + my);
+    moved = true; var ppBttT = 1; var nx = Math.max(8, Math.min(window.innerWidth - W - 8, bx + mx)), ny = Math.max(8, Math.min(window.innerHeight - W - 8, by + my)); b.style.willChange = 'translate'; b.style.translate = (nx - bx) + 'px ' + (ny - by) + 'px';
   });
   function up(e) {
     if (!down) return;
     down = false;
     if (moved) {
       var r = b.getBoundingClientRect();
-      var x = (r.left + W / 2 < window.innerWidth / 2) ? 14 : window.innerWidth - W - 14;
+      var x = (r.left + W / 2 < window.innerWidth / 2) ? 14 : window.innerWidth - W - 14; b.style.translate = ''; b.style.willChange = '';
       setPos(x, r.top);
       try { localStorage.setItem('pp_btt', JSON.stringify({ x: x, y: r.top })); } catch (z) {}
     } else if (e.type === 'pointerup') { toTop(); }
