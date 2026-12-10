@@ -19135,7 +19135,7 @@ window._fyFeedShow = function(){ var _g = document.getElementById("fyGrid"); if 
     if (sp && sp.style.display !== 'none' && sp.scrollTo) sp.scrollTo({ top: 0, behavior: 'smooth' });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-  var down = false, moved = false, px = 0, py = 0, bx = 0, by = 0;
+  window._ppTopGo = toTop; var down = false, moved = false, px = 0, py = 0, bx = 0, by = 0;
   b.addEventListener('pointerdown', function (e) {
     down = true; moved = false; px = e.clientX; py = e.clientY;
     var r = b.getBoundingClientRect(); bx = r.left; by = r.top;
@@ -19180,7 +19180,7 @@ window._fyFeedShow = function(){ var _g = document.getElementById("fyGrid"); if 
       if (pg.id !== 'bnForYouPage') y = Math.max(y, window.scrollY || 0);
       show = y > window.innerHeight * 1.2 && !ovOpen();
     }
-    if (show !== lastOn) { lastOn = show; b.classList.toggle('on', show); }
+    if (show !== lastOn) { lastOn = show; b.classList.toggle('on', show && !window.PichaTop); } if (window.PichaTop) { var ppN = !!(show && pg && pg.id !== 'bnForYouPage'); if (ppN !== window.__ppTopN) { window.__ppTopN = ppN; try { PichaTop.show(ppN); } catch (e) {} } }
   }
   function sched() { if (!raf) raf = requestAnimationFrame(upd); }
   var sopt = { passive: true };
