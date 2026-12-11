@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script id="ppFetchWrap">(function(){var f=window.fetch;if(!f)return;window.fetch=function(){var a=arguments;return f.apply(this,a).catch(function(e){try{console.warn("fetch failed",a[0],e)}catch(x){}if(e&&e.name==="TypeError")throw new TypeError("Couldn’t connect. Please try again.");throw e})}})();</script>
+<head><script id="ppGoStudio">(function(){function lv(){try{window.PichaFeedN&&PichaFeedN.hide&&PichaFeedN.hide()}catch(e){}try{window.PichaTop&&PichaTop.show(false)}catch(e){}}window.addEventListener("pagehide",lv);window.ppGoStudio=function(){lv();try{window.PichaHome&&PichaHome.skelFeed&&PichaHome.skelFeed(0,0)}catch(e){}setTimeout(function(){location.href="studio.html"},30)}})();</script><script id="ppFetchWrap">(function(){var f=window.fetch;if(!f)return;window.fetch=function(){var a=arguments;return f.apply(this,a).catch(function(e){try{console.warn("fetch failed",a[0],e)}catch(x){}if(e&&e.name==="TypeError")throw new TypeError("Couldn’t connect. Please try again.");throw e})}})();</script>
 <script>window.__ppPcPop=function(e){if(window.__ppPcSwallow){window.__ppPcSwallow=false;e.stopImmediatePropagation();return true}var c=window.__ppPcCur;if(c){e.stopImmediatePropagation();c();return true}return false};window.addEventListener("popstate",function(e){try{window.__ppPcPop(e)}catch(x){}},true);</script>
 <script id="giftBackFirst">window.addEventListener("popstate",function(e){var f=window.__giftBack;if(f&&f(e)){e.stopImmediatePropagation()}},true);</script>
 <script id="mpf-cover">(function(){try{var q=new URLSearchParams(location.search);if(!(q.get('mpfcreator')&&q.get('mpfu')))return;var st=document.createElement('style');st.textContent='html.mpfcover{background:#000!important}html.mpfcover body>*{visibility:hidden!important}html.mpfcover #mpfContainer[data-overlay="1"]{visibility:visible!important}';document.head.appendChild(st);}catch(e){}})();</script><script id="mpf-deep-early">(function(){try{var q=new URLSearchParams(location.search);var c=q.get('mpfcreator'),u=q.get('mpfu');if(c&&u){window.__mpfDeep={c:c,u:u,b:q.get('mpfback')};history.replaceState(null,'',location.pathname)}}catch(e){}})();</script><style id="pp-icons-inline">
@@ -3862,7 +3862,7 @@ function saveProgress(id, pos, dur, forceSync, title) {
           </span>
           <span class="material-symbols-rounded" style="font-size:16px;color:var(--gray);">keyboard_arrow_right</span>
         </div>
-        <div class="nav-dropdown-item" onclick="location.href='studio.html'" style="gap:8px;">
+        <div class="nav-dropdown-item" onclick="ppGoStudio()" style="gap:8px;">
           <img src="assets/studio/logo-mp.webp" alt="" style="height:28px;width:auto;display:block;flex:none;margin:-6px 0 -6px -5px;">
           <img src="assets/studio/logo-studio.webp" alt="Studio" style="height:20px;width:auto;display:block;flex:none;margin:-6px 0;">
         </div>
@@ -8887,7 +8887,7 @@ window._ppMenuFail=function(){var d=document.getElementById('userDropdown');if(d
 window._ppMenuAct=function(k){try{
   if(k==='list')showMyList();else if(k==='hist')openContinueWatchingAll();else if(k==='coins')openRecharge();
   else if(k==='plan')showPaywall();else if(k==='acct')openAccountSettings();
-  else if(k==='studio')location.href='studio.html';else if(k==='out')signOut();
+  else if(k==='studio')ppGoStudio();else if(k==='out')signOut();
 }catch(e){}};
 (function(){
 function rgba(s){var m=(s||'').match(/[\d.]+/g);if(!m||m.length<3)return 0;var a=m.length>3?+m[3]:1;return((Math.round(a*255)<<24)|((+m[0])<<16)|((+m[1])<<8)|(+m[2]))|0}
