@@ -3411,22 +3411,22 @@ document.addEventListener('click',function(e){
 })();</script>
 <style id="ppOvScroll">
 .ov-card.ov-sx{position:relative}
-.ov-sc{max-height:150px;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.ov-sc{max-height:150px;transition:max-height .25s ease;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .ov-sc::-webkit-scrollbar{display:none}
-.ov-chev{position:absolute;left:0;right:0;bottom:0;height:30px;display:none;align-items:flex-end;justify-content:center;pointer-events:none;border-radius:0 0 16px 16px;background:linear-gradient(to top,rgba(22,22,22,.97),rgba(22,22,22,0))}
-.ov-chev.on{display:flex}
+.ov-chev{position:absolute;left:0;right:0;bottom:0;height:30px;display:none;align-items:flex-end;justify-content:center;pointer-events:auto;cursor:pointer;border-radius:0 0 16px 16px;background:linear-gradient(to top,rgba(22,22,22,.97),rgba(22,22,22,0))}
+.ov-chev.on{display:flex}.ov-card.ov-open>.ov-sc{max-height:min(300px,40vh)}.ov-card.ov-open .ov-chev svg{transform:rotate(180deg)}
 .ov-chev svg{width:22px;height:22px;margin-bottom:2px;fill:none;stroke:var(--gold);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <script>
 (function(){
 var RX=/settled balance|gift/i,q=0;
-function upd(c){var s=c.querySelector(':scope>.ov-sc'),v=c.querySelector(':scope>.ov-chev');if(!s||!v)return;v.classList.toggle('on',s.scrollHeight-s.scrollTop-s.clientHeight>6)}
+function upd(c){var s=c.querySelector(':scope>.ov-sc'),v=c.querySelector(':scope>.ov-chev');if(!s||!v)return;v.classList.toggle('on',c.classList.contains('ov-open')||s.scrollHeight-s.scrollTop-s.clientHeight>6)}
 function proc(){q=0;var cs=document.querySelectorAll('.ov-card');
 for(var i=0;i<cs.length;i++){var c=cs[i],hd=c.firstElementChild;if(!hd)continue;
 if(!c.classList.contains('ov-sx')){if(!RX.test(hd.textContent||''))continue;c.classList.add('ov-sx')}
 var s=c.querySelector(':scope>.ov-sc'),v=c.querySelector(':scope>.ov-chev');
 if(!s){s=document.createElement('div');s.className='ov-sc';c.appendChild(s);s.addEventListener('scroll',function(e){upd(e.target.parentNode)},{passive:true})}
-if(!v){v=document.createElement('div');v.className='ov-chev';v.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';c.appendChild(v)}
+if(!v){v=document.createElement('div');v.className='ov-chev';v.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';v.addEventListener('click',function(e){var cc=e.currentTarget.parentNode;cc.classList.toggle('ov-open');setTimeout(function(){upd(cc);try{cc.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(x){}},280)});c.appendChild(v)}
 var k=Array.prototype.slice.call(c.children);
 for(var j=0;j<k.length;j++){var n=k[j];if(n===hd||n===s||n===v)continue;s.appendChild(n)}
 upd(c)}}
