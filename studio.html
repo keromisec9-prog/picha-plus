@@ -3429,7 +3429,8 @@ if(!s){s=document.createElement('div');s.className='ov-sc';c.appendChild(s);s.ad
 if(!v){v=document.createElement('div');v.className='ov-chev';v.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';v.addEventListener('click',function(e){var cc=e.currentTarget.parentNode;cc.classList.toggle('ov-open');setTimeout(function(){upd(cc);try{cc.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(x){}},280)});c.appendChild(v)}
 var k=Array.prototype.slice.call(c.children);
 for(var j=0;j<k.length;j++){var n=k[j];if(n===hd||n===s||n===v)continue;s.appendChild(n)}
-upd(c)}}
+upd(c);ppOvHint(c)}}
+var _hn=0;function ppOvHint(c){/*ppOvHint*/if(_hn)return;var v=c.querySelector(':scope>.ov-chev');if(!v||!v.classList.contains('on'))return;try{if(localStorage.getItem('ppOvHint'))return;localStorage.setItem('ppOvHint','1')}catch(e){}_hn=1;setTimeout(function(){try{toast('Scroll inside the box for more')}catch(e){}},700)}
 function sched(){if(!q){q=1;requestAnimationFrame(proc)}}
 new MutationObserver(sched).observe(document.body,{childList:true,subtree:true});
 window.addEventListener('resize',sched);sched();
