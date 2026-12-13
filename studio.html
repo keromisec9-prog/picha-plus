@@ -738,7 +738,7 @@ body{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
 <style id="sk-css">.sk{background:rgba(128,128,128,.22);animation:skm 1.3s ease-in-out infinite;border-radius:8px}@keyframes skm{50%{opacity:.45}}.sk-wrap{position:relative;opacity:0;animation:skin .01s linear .15s forwards}@keyframes skin{to{opacity:1}}.sk-row{display:flex;align-items:center;gap:12px}.sk-spin{position:absolute;top:70px;left:50%;margin-left:-14px;width:28px;height:28px;border:3px solid rgba(128,128,128,.35);border-top-color:var(--gold);border-radius:50%;animation:skspin .8s linear infinite;z-index:2}@keyframes skspin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.sk{animation:none}}</style>
 <style>@keyframes espin{to{transform:rotate(360deg)}}.espin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:espin .8s linear infinite;margin:40px auto}.ebig{font-size:34px;font-weight:700;margin:6px 0 4px}.elab{font-size:11px;letter-spacing:2px;color:var(--mute);text-transform:uppercase}.enote{font-size:12px;color:var(--mute);line-height:1.5;margin-top:10px}.erow{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}</style>
 <style>
-.ov-hero{border:1px solid rgba(214,168,75,.35);border-radius:16px;padding:14px;margin:0 0 12px;background:linear-gradient(135deg,rgba(214,168,75,.14),rgba(18,18,18,.95) 60%)}
+.ov-hero{border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:14px;margin:0 0 12px;background:linear-gradient(135deg,rgba(214,168,75,.14),rgba(18,18,18,.95) 60%)}
 .ov-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .ov-lab{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#bdb6a6;display:flex;align-items:center}
 .ov-st{font-size:12px;font-weight:600;color:var(--gold);white-space:nowrap}
@@ -750,7 +750,7 @@ body{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
 .ov-cols span{display:flex;align-items:center;font-size:11px;color:#9a9486}.ov-cols b{display:block;font-size:14px;margin-top:3px;color:#fff;font-weight:600}
 .ov-note{display:flex;gap:6px;font-size:11.5px;line-height:1.45;color:#9a9486;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)}
 .ov-note .ov-i{flex:none;margin-top:1px}
-.ov-card{border:1px solid rgba(214,168,75,.2);border-radius:16px;padding:14px;margin:0 0 12px;background:rgba(22,22,22,.9)}
+.ov-card{border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:14px;margin:0 0 12px;background:rgba(22,22,22,.9)}
 .ov-h{font-size:14px;font-weight:600;color:#fff;display:flex;align-items:center}
 .ov-tip{font-size:12px;color:var(--gold);min-height:16px;margin:6px 0 0}
 .ov-ax{display:flex;justify-content:space-between;font-size:11px;color:#9a9486;margin-top:2px}
@@ -3409,5 +3409,30 @@ document.addEventListener('click',function(e){
   }else{last=n;stLogoToast()}
 },true);
 })();</script>
-</body>
+<style id="ppOvScroll">
+.ov-card.ov-sx{position:relative}
+.ov-sc{max-height:150px;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.ov-sc::-webkit-scrollbar{display:none}
+.ov-chev{position:absolute;left:0;right:0;bottom:0;height:30px;display:none;align-items:flex-end;justify-content:center;pointer-events:none;border-radius:0 0 16px 16px;background:linear-gradient(to top,rgba(22,22,22,.97),rgba(22,22,22,0))}
+.ov-chev.on{display:flex}
+.ov-chev svg{width:22px;height:22px;margin-bottom:2px;fill:none;stroke:var(--gold);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<script>
+(function(){
+var RX=/settled balance|gift/i,q=0;
+function upd(c){var s=c.querySelector(':scope>.ov-sc'),v=c.querySelector(':scope>.ov-chev');if(!s||!v)return;v.classList.toggle('on',s.scrollHeight-s.scrollTop-s.clientHeight>6)}
+function proc(){q=0;var cs=document.querySelectorAll('.ov-card');
+for(var i=0;i<cs.length;i++){var c=cs[i],hd=c.firstElementChild;if(!hd)continue;
+if(!c.classList.contains('ov-sx')){if(!RX.test(hd.textContent||''))continue;c.classList.add('ov-sx')}
+var s=c.querySelector(':scope>.ov-sc'),v=c.querySelector(':scope>.ov-chev');
+if(!s){s=document.createElement('div');s.className='ov-sc';c.appendChild(s);s.addEventListener('scroll',function(e){upd(e.target.parentNode)},{passive:true})}
+if(!v){v=document.createElement('div');v.className='ov-chev';v.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';c.appendChild(v)}
+var k=Array.prototype.slice.call(c.children);
+for(var j=0;j<k.length;j++){var n=k[j];if(n===hd||n===s||n===v)continue;s.appendChild(n)}
+upd(c)}}
+function sched(){if(!q){q=1;requestAnimationFrame(proc)}}
+new MutationObserver(sched).observe(document.body,{childList:true,subtree:true});
+window.addEventListener('resize',sched);sched();
+})();
+</script></body>
 </html>
