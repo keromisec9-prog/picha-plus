@@ -21592,5 +21592,24 @@ new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(fu
   setInterval(tick, 250);
 })();
 </script>
+<style id="srCompact">
+#searchOverlay .search-input-wrap{box-sizing:border-box;height:44px;width:calc(100% - 44px);margin:0 0 .2rem!important;padding:0 1rem;border-radius:22px}
+#searchOverlay #srTabs .sr-tab{padding:.6rem 0}
+#searchOverlay #srTabs{margin-bottom:.2rem}
+</style>
+<script id="srCompactJs">
+(function () {
+  var o = document.getElementById('searchOverlay'), c = document.getElementById('navCastBtn');
+  if (!o || !c) return;
+  function place() {
+    if (!o.classList.contains('active')) return;
+    var r = c.getBoundingClientRect();
+    o.style.paddingTop = (r.height ? Math.max(0, r.top + r.height / 2 - 22) : 8) + 'px';
+  }
+  new MutationObserver(place).observe(o, { attributes: true, attributeFilter: ['class'] });
+  addEventListener('resize', place);
+  place();
+})();
+</script>
 </body>
 </html>
