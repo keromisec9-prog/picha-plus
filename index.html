@@ -9342,28 +9342,51 @@ function _ppVjSort(names, cnt) {
   if (!rank) { try { rank = JSON.parse(localStorage.getItem('pp_vjrank')); } catch (e) {} }
   const rk = (rank || []).map(n => String(n).toLowerCase());
   const ri = n => { const i = rk.indexOf(n.toLowerCase()); return i < 0 ? 9999 : i; };
-  const out = names.slice().sort((a, b) => (ri(a) - ri(b)) || ((cnt[b] || 0) - (cnt[a] || 0)) || a.localeCompare(b));
-  const i = out.findIndex(n => n.toLowerCase() === 'vj junior');
-  if (i > -1) out.splice(i + 4, 0, out.splice(i, 1)[0]);
+  return names.slice().sort((a, b) => (ri(a) - ri(b)) || ((cnt[b] || 0) - (cnt[a] || 0)) || a.localeCompare(b));
+}
+
+function _ppDemote(list, nameOf) {
+  const low = x => String(nameOf(x)).trim().toLowerCase() === 'vj junior';
+  const i = list.findIndex(low);
+  if (i < 0) return list;
+  const out = list.filter(x => !low(x));
+  out.splice(i + 4, 0, ...list.filter(low));
   return out;
+}
+
+function _ppDemoteRows(box) {
+  const rows = _ppDemote([...box.querySelectorAll('.vr-row')], r => (r.querySelector('.vr-nm span') || {}).textContent || '');
+  rows.forEach((r, i) => {
+    const av = r.querySelector('.vr-av');
+    if (av) av.classList.toggle('top', i < 4 || r.classList.contains('vr-cr'));
+    box.appendChild(r);
+  });
+}
+
+function _ppVjOf(c) {
+  if (c._vj) return c._vj;
+  let map = window._ppCreators;
+  if (!map) { try { map = JSON.parse(localStorage.getItem('pp_crmap')); } catch (e) {} }
+  const m = /^studiot_\d+/.exec(String(c.id)) || /^studiot_\d+/.exec(String(c.tmdbId || ''));
+  const cr = m && map && map[m[0]];
+  return cr && cr.r === 'vj' ? cr.u : '';
 }
 
 function _ppVjSave(order) {
   window._vjRank = order;
   try { localStorage.setItem('pp_vjrank', JSON.stringify(order)); } catch (e) {}
-  const box = document.getElementById('vjPills');
-  if (!box) return;
-  const cnt = {}, by = {};
-  allCards.forEach(c => { if (c._vj) cnt[c._vj] = (cnt[c._vj] || 0) + 1; });
-  [...box.children].slice(1).forEach(b => by[b.textContent.trim()] = b);
-  _ppVjSort(Object.keys(by), cnt).forEach(n => box.appendChild(by[n]));
+  if (!allCards.length) return;
+  buildVJFilter(allCards);
+  if (activeVJ) document.querySelectorAll('#vjPills .lang-pill').forEach(p => p.classList.toggle('active', p.textContent.trim() === activeVJ));
 }
 
 function buildVJFilter(cards) {
   allCards = cards;
-  const cnt = {};
-  cards.forEach(c => { if (c._vj) cnt[c._vj] = (cnt[c._vj] || 0) + 1; });
-  const vjs = _ppVjSort(Object.keys(cnt), cnt);
+  const cnt = {}, made = {};
+  cards.forEach(c => { const n = _ppVjOf(c); if (n) (c._vj ? cnt : made)[n] = ((c._vj ? cnt : made)[n] || 0) + 1; });
+  let vjs = _ppVjSort(Object.keys(cnt), cnt);
+  vjs.splice(4, 0, ...Object.keys(made).filter(n => !cnt[n]));
+  vjs = _ppDemote(vjs, n => n);
   const section = document.getElementById('vjFilterSection');
   const pills = document.getElementById('vjPills');
 
@@ -9382,7 +9405,7 @@ function filterByVJ(vj, btn) {
   btn.classList.add('active');
   activeVJ = vj;
 
-  const filtered = vj ? allCards.filter(c => c._vj === vj) : allCards;
+  const filtered = vj ? allCards.filter(c => _ppVjOf(c) === vj) : allCards;
 
   // Update Latest row
   renderRow('latestRow', filtered);
@@ -12825,6 +12848,7 @@ function _bnRenderVJCards() {
       '<div class="vr-ct">' + vjMap[vj] + ' title' + (vjMap[vj] !== 1 ? 's' : '') + '</div></div>' + '</div>';
   }).join('');
   _vjMerge(list, f, q);
+  if (f === 'popular' && !q) _ppDemoteRows(list);
 }
 
 function _vjCreatorsLoad() {
@@ -18066,7 +18090,7 @@ window._mpfWatchFull=function(idx){
     all.forEach(function(it){ if (it._vj && !it.isUgandan) cnt[it._vj] = (cnt[it._vj] || 0) + 1; });
     var rk = (window._vjRank || []).map(function(n){ return String(n).toLowerCase(); });
     function ri(n){ var i = rk.indexOf(n.toLowerCase()); return i < 0 ? 9999 : i; }
-    return _ppVjSort(Object.keys(cnt), cnt);
+    return _ppDemote(_ppVjSort(Object.keys(cnt), cnt), function(n){ return n; });
   }
   function chips(all){
     var base = [["all", "All"], ["movies", "Movies"], ["series", "Series"]].concat(vjOrder(all).map(function(v){ return ["vj:" + v, v]; }));
