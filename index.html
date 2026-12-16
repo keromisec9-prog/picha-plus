@@ -21557,7 +21557,7 @@ new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(fu
     var o = $('searchOverlay'), box = $('searchResults'), q = $('searchInput').value.trim();
     var chips = box.querySelectorAll('button[onclick^="_srShow("]');
     if (!o.classList.contains('active')) { if (sig && N.release) { N.release(); sig = ''; last = -1; more = false; off = null; } return; }
-    if (chips.length < 4 || off === q) return N.hide();
+    if (chips.length < 4 || off === q || !chips[0].getClientRects().length) return N.hide();
     off = null;
     var top = chips[0].parentElement.getBoundingClientRect().bottom;
     var hit = document.elementFromPoint(innerWidth / 2, Math.min(innerHeight - 40, top + 60));
@@ -21593,6 +21593,8 @@ new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(fu
 })();
 </script>
 <style id="srCompact">
+#searchOverlay .rs-wrap{margin-top:1rem}
+#searchOverlay:has(#searchResults button[onclick^="_srShow("]) #srTabs{display:flex!important}
 #searchOverlay .search-input-wrap{box-sizing:border-box;height:44px;width:calc(100% - 44px);margin:0 0 .2rem!important;padding:0 1rem;border-radius:6px}
 #searchOverlay #srTabs .sr-tab{padding:.6rem 0}
 #searchOverlay #srTabs{margin-bottom:.85rem}
