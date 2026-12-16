@@ -12281,7 +12281,7 @@ function _faPickNext() {
   _faVis.forEach(function (r, el) {
     if (!el.isConnected) { _faVis.delete(el); return; }
     var id = el.dataset.previewId;
-    if (r >= FA_MIN_RATIO && r > br && !_faDone[id] && !_faNoClip[id]) { br = r; best = el; }
+    if (r >= FA_MIN_RATIO && (!best || el.getBoundingClientRect().top < best.getBoundingClientRect().top) && !_faDone[id] && !_faNoClip[id]) { br = r; best = el; }
   });
   return best;
 }
