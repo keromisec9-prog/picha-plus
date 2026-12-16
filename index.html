@@ -21546,7 +21546,7 @@ new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(fu
     var all = window._searchLocal || [], sh = all.filter(function (x) { return x._hasClip; });
     var a = [{ k: 'h', t: more ? 'In your library \u00b7 Show less' : 'In your library \u00b7 See all (' + all.length + ') \u203a', a: 'see' }];
     var row = function (l, s, w) { if (l.length) a.push({ k: 'r', items: l.map(function (x) { return card(x, s, w); }) }); };
-    if (more) all.forEach(function (x) { a.push(card(x, 0)); });
+    if (more) { all.forEach(function (x) { a.push(card(x, 0)); }); a.push({ k: 'b', t: 'Show less', a: 'see' }); }
     else { var p = all.slice(0, 20), half = p.length > 8 ? Math.ceil(p.length / 2) : p.length; row(p.slice(0, half), 0, 0.28); row(p.slice(half), 0, 0.28); }
     if (sh.length) { a.push({ k: 'h', t: 'Shorts \u00b7 See all \u203a', a: 'shorts' }); row(sh.slice(0, 6), 1, 0.31); }
     a.push({ k: 'b', t: 'Show more results', a: 'more' });
@@ -21593,6 +21593,7 @@ new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(fu
 })();
 </script>
 <style id="srCompact">
+#searchOverlay #srTabs .sr-tab{border-radius:0!important}
 #searchOverlay .rs-wrap{margin-top:1rem}
 #searchOverlay:has(#searchResults button[onclick^="_srShow("]) #srTabs{display:flex!important}
 #searchOverlay .search-input-wrap{box-sizing:border-box;height:44px;width:calc(100% - 44px);margin:0 0 .2rem!important;padding:0 1rem;border-radius:6px}
