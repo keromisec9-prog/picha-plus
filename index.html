@@ -21529,5 +21529,66 @@ new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(fu
   }, true);
 })();
 </script>
+<script id="srNative">
+(function () {
+  var N = window.PichaSearchN;
+  if (!N) return;
+  var T = ['all', 'movie', 'tv', 'shorts'], sig = '', last = -1, more = false, off = null;
+  var $ = function (i) { return document.getElementById(i); };
+  function views(n) { return '\u25b7 ' + (n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'K' : n || 0); }
+  function card(x, s, w) {
+    var img = s && x._cover ? API + '/sc/' + x._cover.split('/').map(encodeURIComponent).join('/') : x._customPoster || (x.poster_path ? 'https://image.tmdb.org/t/p/w300' + x.poster_path : '');
+    var o = { k: 'c', id: String(x.id), img: new URL(img || 'icon-192.png', location.href).href, s: s, t: s ? views(x._views) : x._vj || '' };
+    if (w) o.w = w;
+    return o;
+  }
+  function pages() {
+    var all = window._searchLocal || [], sh = all.filter(function (x) { return x._hasClip; });
+    var a = [{ k: 'h', t: more ? 'In your library \u00b7 Show less' : 'In your library \u00b7 See all (' + all.length + ') \u203a', a: 'see' }];
+    var row = function (l, s, w) { if (l.length) a.push({ k: 'r', items: l.map(function (x) { return card(x, s, w); }) }); };
+    if (more) all.forEach(function (x) { a.push(card(x, 0)); });
+    else { var p = all.slice(0, 20), half = p.length > 8 ? Math.ceil(p.length / 2) : p.length; row(p.slice(0, half), 0, 0.28); row(p.slice(half), 0, 0.28); }
+    if (sh.length) { a.push({ k: 'h', t: 'Shorts \u00b7 See all \u203a', a: 'shorts' }); row(sh.slice(0, 6), 1, 0.31); }
+    a.push({ k: 'b', t: 'Show more results', a: 'more' });
+    var list = function (l, s) { return l.map(function (x) { return card(x, s); }); };
+    return [a, list(all.filter(function (x) { return x.media_type !== 'tv'; }), 0), list(all.filter(function (x) { return x.media_type === 'tv'; }), 0), list(sh, 1)];
+  }
+  function tick() {
+    var o = $('searchOverlay'), box = $('searchResults'), q = $('searchInput').value.trim();
+    var chips = box.querySelectorAll('button[onclick^="_srShow("]');
+    if (!o.classList.contains('active') || chips.length < 4 || off === q) return N.hide();
+    off = null;
+    var top = chips[0].parentElement.getBoundingClientRect().bottom;
+    var hit = document.elementFromPoint(innerWidth / 2, Math.min(innerHeight - 40, top + 60));
+    if (!hit || !o.contains(hit)) return N.hide();
+    var cur = 0;
+    for (var i = 0; i < 4; i++) if (/240, *165, *0|#f0a500/i.test(chips[i].style.background)) cur = i;
+    var s = q + '|' + (window._searchLocal || []).length + '|' + more, json = '';
+    if (s !== sig) { sig = s; json = JSON.stringify(pages()); }
+    var cs = getComputedStyle(document.body);
+    var rgb = function (c, d) { var m = c.match(/[\d.]+/g); return !m || m[3] === '0' ? d : (0xFF000000 | (m[0] << 16) | (m[1] << 8) | m[2]); };
+    N.show(top, cur, rgb(cs.backgroundColor, 0xFF0F0F0F | 0), rgb(cs.color, -1), json);
+    if (cur !== last) { last = cur; N.select(cur); }
+  }
+  window._srNat = {
+    page: function (p) { last = p; _srShow(T[p]); },
+    act: function (a) {
+      if (a === 'see') { more = !more; tick(); }
+      else if (a === 'shorts') _srShow('shorts');
+      else { off = $('searchInput').value.trim(); N.hide(); _srShow('all'); _searchLoadMore(); }
+    },
+    open: function (id, s) {
+      N.hide();
+      if (s) return _srOpenShort(id);
+      var x = (window._searchLocal || []).find(function (c) { return String(c.id) === id; });
+      if (!x) return;
+      var d = document.createElement('div');
+      d.style.display = 'none'; d.innerHTML = createCard(x); $('searchResults').appendChild(d);
+      d.firstElementChild.click(); d.remove();
+    }
+  };
+  setInterval(tick, 250);
+})();
+</script>
 </body>
 </html>
