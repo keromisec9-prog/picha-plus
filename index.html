@@ -9368,6 +9368,11 @@ function _ppDemoteRows(box) {
   });
 }
 
+function _ppHms(m) {
+  const t = Math.round(Number(m) * 60), h = Math.floor(t / 3600), mm = Math.floor(t / 60) % 60, p = n => String(n).padStart(2, '0');
+  return (h ? h + ':' + p(mm) : mm) + ':' + p(t % 60);
+}
+
 function _ppVjOf(c) {
   if (c._vj) return c._vj;
   let map = window._ppCreators;
@@ -9387,13 +9392,27 @@ function _ppVjSave(order, down) {
   if (activeVJ) document.querySelectorAll('#vjPills .lang-pill').forEach(p => p.classList.toggle('active', p.textContent.trim() === activeVJ));
 }
 
+function _ppVjNames(cards) {
+  const cnt = {}, made = {};
+  cards.forEach(c => { if (c.isUgandan) return; const n = _ppVjOf(c); if (!n) return; const t = c._vj ? cnt : made; t[n] = (t[n] || 0) + 1; });
+  const vjs = _ppVjSort(Object.keys(cnt), cnt);
+  vjs.splice(4, 0, ...Object.keys(made).filter(n => !cnt[n]));
+  return _ppDemote(vjs, n => n);
+}
+
+let _ppVjSeen = 0;
+setInterval(() => {
+  const all = window._allCards || [];
+  if (all.length === _ppVjSeen) return;
+  _ppVjSeen = all.length;
+  buildVJFilter(all);
+  if (activeVJ) document.querySelectorAll('#vjPills .lang-pill').forEach(p => p.classList.toggle('active', p.textContent.trim() === activeVJ));
+  if (window._ppFeedChips) window._ppFeedChips();
+}, 2000);
+
 function buildVJFilter(cards) {
   allCards = cards;
-  const cnt = {}, made = {};
-  cards.forEach(c => { const n = _ppVjOf(c); if (n) (c._vj ? cnt : made)[n] = ((c._vj ? cnt : made)[n] || 0) + 1; });
-  let vjs = _ppVjSort(Object.keys(cnt), cnt);
-  vjs.splice(4, 0, ...Object.keys(made).filter(n => !cnt[n]));
-  vjs = _ppDemote(vjs, n => n);
+  const vjs = _ppVjNames(cards);
   const section = document.getElementById('vjFilterSection');
   const pills = document.getElementById('vjPills');
 
@@ -15642,7 +15661,7 @@ function _serFillSeason(s) {
       }
       const nm = card.querySelector('.ep-name');
       if (nm && e.name && (!nm.textContent.trim() || /^ep\s*\d+$/i.test(nm.textContent.trim()))) nm.textContent = e.name;
-      const sub = [e.runtime ? e.runtime + ' min' : '', e.air_date || ''].filter(Boolean).join(' · ');
+      const sub = [e.runtime ? _ppHms(e.runtime) : '', e.air_date || ''].filter(Boolean).join(' · ');
       card.querySelector('.ep-sub').textContent = sub;
       card.querySelector('.ep-desc').textContent = e.overview || '';
     });
@@ -16128,7 +16147,7 @@ function _serHeroPolish(s) {
     $("ppMeta").innerHTML = parts.join('<i class="pp-sep"></i>');
     $("ppGen").innerHTML = names.length ? svg(P.clap, 22) + "<span>" + esc(names.slice(0, 3).join(" \u00b7 ")) + "</span>" : "";
     var m = d ? (d.runtime || (d.episode_run_time && d.episode_run_time[0])) : 0;
-    $("ppRun").innerHTML = m ? svg(P.timer, 20) + "<span>" + m + " min</span>" : "";
+    $("ppRun").innerHTML = m ? svg(P.timer, 20) + "<span>" + _ppHms(m) + "</span>" : "";
   }
   function fixDesc(d) {
     var el = $("infoDesc");
@@ -18090,15 +18109,9 @@ window._mpfWatchFull=function(idx){
     if (c === "all") return true;
     if (c === "movies") return it.media_type !== "tv";
     if (c === "series") return it.media_type === "tv";
-    return c.indexOf("vj:") === 0 && it._vj === c.slice(3);
+    return c.indexOf("vj:") === 0 && _ppVjOf(it) === c.slice(3);
   }
-  function vjOrder(all){
-    var cnt = {};
-    all.forEach(function(it){ if (it._vj && !it.isUgandan) cnt[it._vj] = (cnt[it._vj] || 0) + 1; });
-    var rk = (window._vjRank || []).map(function(n){ return String(n).toLowerCase(); });
-    function ri(n){ var i = rk.indexOf(n.toLowerCase()); return i < 0 ? 9999 : i; }
-    return _ppDemote(_ppVjSort(Object.keys(cnt), cnt), function(n){ return n; });
-  }
+  function vjOrder(all){ return _ppVjNames(all); }
   function chips(all){
     var base = [["all", "All"], ["movies", "Movies"], ["series", "Series"]].concat(vjOrder(all).map(function(v){ return ["vj:" + v, v]; }));
     return '<div class="ff-ch">' + base.map(function(x){
@@ -18712,7 +18725,8 @@ window._mpfWatchFull=function(idx){
   setInterval(tick,150);
 })();
 window._ppFeedMore=function(){try{more()}catch(e){}};
-window._fyFeedShow = function(){ var _g = document.getElementById("fyGrid"); if (_g) _g.style.display = "none";
+window._ppFeedChips = function(){ var box = $("fyFeed"), ch = box && box.querySelector(".ff-ch"); if (ch) ch.outerHTML = chips(window._allCards || []); };
+  window._fyFeedShow = function(){ var _g = document.getElementById("fyGrid"); if (_g) _g.style.display = "none";
     css(); bind(); loadVJ();
     if (!window._ffNav) { window._ffNav = 1; try { if (window.PichaNav && PichaNav.reg) PichaNav.reg("ffmenu", "#ffMenu", function(){ closeMenu(); }); } catch(e){} }
     try { _stopPreviewSequence(true); } catch(e){}
@@ -18720,7 +18734,13 @@ window._fyFeedShow = function(){ var _g = document.getElementById("fyGrid"); if 
     try { rr = !!_fyForceJitter; _fyForceJitter = false; } catch(e){}
     var box = $("fyFeed"); if (box) box.style.display = "";
     var em = $("fyEmpty"); if (em) em.style.display = "none";
-    build(rr || !st.list.length);
+    if (rr && box && box.children.length && st.n && st.list.length) {
+      try {
+        var head = st.list.slice(0, st.n), ids = {};
+        head.forEach(function(x){ ids[x.id] = 1; });
+        st.list = head.concat(rank(window._allCards || [], false, true).filter(function(x){ return !ids[x.id]; }));
+      } catch(e){}
+    } else build(rr || !st.list.length);
   };
 })();</script>
 <script id="mpf-fol">(function(){
