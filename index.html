@@ -9337,9 +9337,33 @@ async function playEpisodePart(kvKey, tmdbId, epIndex, partIndex) {
 let allCards = [];
 let activeVJ = null;
 
+function _ppVjSort(names, cnt) {
+  let rank = window._vjRank;
+  if (!rank) { try { rank = JSON.parse(localStorage.getItem('pp_vjrank')); } catch (e) {} }
+  const rk = (rank || []).map(n => String(n).toLowerCase());
+  const ri = n => { const i = rk.indexOf(n.toLowerCase()); return i < 0 ? 9999 : i; };
+  const out = names.slice().sort((a, b) => (ri(a) - ri(b)) || ((cnt[b] || 0) - (cnt[a] || 0)) || a.localeCompare(b));
+  const i = out.findIndex(n => n.toLowerCase() === 'vj junior');
+  if (i > -1) out.splice(i + 4, 0, out.splice(i, 1)[0]);
+  return out;
+}
+
+function _ppVjSave(order) {
+  window._vjRank = order;
+  try { localStorage.setItem('pp_vjrank', JSON.stringify(order)); } catch (e) {}
+  const box = document.getElementById('vjPills');
+  if (!box) return;
+  const cnt = {}, by = {};
+  allCards.forEach(c => { if (c._vj) cnt[c._vj] = (cnt[c._vj] || 0) + 1; });
+  [...box.children].slice(1).forEach(b => by[b.textContent.trim()] = b);
+  _ppVjSort(Object.keys(by), cnt).forEach(n => box.appendChild(by[n]));
+}
+
 function buildVJFilter(cards) {
   allCards = cards;
-  const vjs = [...new Set(cards.map(c => c._vj).filter(Boolean))];
+  const cnt = {};
+  cards.forEach(c => { if (c._vj) cnt[c._vj] = (cnt[c._vj] || 0) + 1; });
+  const vjs = _ppVjSort(Object.keys(cnt), cnt);
   const section = document.getElementById('vjFilterSection');
   const pills = document.getElementById('vjPills');
 
@@ -12758,7 +12782,7 @@ function _bnRenderVJCards() {
   const byRank = (x, y) => (_ri(x) - _ri(y)) || (vjMap[y] - vjMap[x]) || x.localeCompare(y);
   if (f === 'titles') vjs.sort((x, y) => (vjMap[y] - vjMap[x]) || x.localeCompare(y));
   else if (f === 'new') vjs.sort((x, y) => ((newest[y] || 0) - (newest[x] || 0)) || byRank(x, y));
-  else if (f === 'popular') vjs.sort(byRank);
+  else if (f === 'popular') vjs = _ppVjSort(Object.keys(vjMap), vjMap).filter(v => vjs.indexOf(v) > -1);
   else vjs.sort((x, y) => x.localeCompare(y));
 
   if (!el.querySelector('#vrList')) {
@@ -12963,7 +12987,7 @@ function bnBuildVJList() {
   if (!window._vjProfLoading) {
     window._vjProfLoading = true;
     fetch(API + '/vj-ranking').then(r => r.json())
-      .then(d => { window._vjRank = d.order || []; _bnRenderVJCards(); })
+      .then(d => { _ppVjSave(d.order || []); _bnRenderVJCards(); })
       .catch(() => {});
     fetch(API + '/vj-profiles')
       .then(r => r.json())
@@ -18042,7 +18066,7 @@ window._mpfWatchFull=function(idx){
     all.forEach(function(it){ if (it._vj && !it.isUgandan) cnt[it._vj] = (cnt[it._vj] || 0) + 1; });
     var rk = (window._vjRank || []).map(function(n){ return String(n).toLowerCase(); });
     function ri(n){ var i = rk.indexOf(n.toLowerCase()); return i < 0 ? 9999 : i; }
-    return Object.keys(cnt).sort(function(a, b){ return (ri(a) - ri(b)) || (cnt[b] - cnt[a]) || a.localeCompare(b); });
+    return _ppVjSort(Object.keys(cnt), cnt);
   }
   function chips(all){
     var base = [["all", "All"], ["movies", "Movies"], ["series", "Series"]].concat(vjOrder(all).map(function(v){ return ["vj:" + v, v]; }));
@@ -18066,7 +18090,7 @@ window._mpfWatchFull=function(idx){
   function loadVJ(){
     if (window._vjProfLoading) { if (!window._vjProfiles) setTimeout(refreshVJ, 1800); return; }
     window._vjProfLoading = true;
-    fetch(API + "/vj-ranking").then(function(r){ return r.json(); }).then(function(d){ window._vjRank = d.order || []; refreshVJ(); }).catch(function(){});
+    fetch(API + "/vj-ranking").then(function(r){ return r.json(); }).then(function(d){ _ppVjSave(d.order || []); refreshVJ(); }).catch(function(){});
     fetch(API + "/vj-profiles").then(function(r){ return r.json(); }).then(function(d){ window._vjProfiles = d.profiles || {}; refreshVJ(); }).catch(function(){ window._vjProfLoading = false; });
   }
   function _ffMark(scored){
