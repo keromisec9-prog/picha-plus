@@ -4906,6 +4906,7 @@ async function loadContent() {
       release_date: v.year ? v.year + '-01-01' : '',
       genre_ids: v.genreIds || [],
       media_type: v.type === 'series' ? 'tv' : 'movie',
+      _hasClip: !!v.hasClip,
       _isOwned: true,
       _vj: v.vj || null,
       _part: v.part || null,
@@ -7926,6 +7927,43 @@ function _searchCollapse() {
   return true;
 }
 
+function _srShow(t) {
+  const box = document.getElementById('searchResults');
+  const all = window._searchLocal || [], shorts = all.filter(x => x._hasClip);
+  const E = v => String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  const src = document.querySelector('#fyt-shorts img');
+  const icon = src ? '<img src="' + src.src + '" alt="" style="width:18px;height:18px;vertical-align:-3px;"> ' : '';
+  window._searchExpanded = false;
+  const chips = '<div style="grid-column:1/-1;display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;">' +
+    [['all','All'],['movie','Movies'],['tv','Series'],['shorts','Shorts']].map(c =>
+      '<button onclick="_srShow(\'' + c[0] + '\')" style="flex:none;border-radius:999px;padding:8px 16px;font-size:0.85rem;cursor:pointer;' +
+      (t === c[0] ? 'background:#f0a500;color:#111;border:1px solid #f0a500;' : 'background:transparent;color:inherit;border:1px solid rgba(128,128,128,.4);') +
+      '">' + (c[0] === 'shorts' ? icon : '') + c[1] + '</button>').join('') + '</div>';
+  const card = x => {
+    const img = x._customPoster || (x.poster_path ? 'https://image.tmdb.org/t/p/w300' + x.poster_path : '');
+    return '<div data-id="' + E(x.id) + '" onclick="_srOpenShort(this.dataset.id)" style="cursor:pointer;aspect-ratio:9/16;border-radius:10px;background:#222 center/cover;position:relative;overflow:hidden;' +
+      'background-image:url(&quot;' + E(img) + '&quot;);"><span style="position:absolute;left:0;right:0;bottom:0;padding:18px 6px 6px;font-size:0.72rem;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.85));">\u25b7 ' + E(x.title) + '</span></div>';
+  };
+  const head = (label, more) => '<div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:14px 0 8px;color:#f0a500;font-size:0.85rem;"><span>' + label + '</span>' +
+    (more ? '<button onclick="_srShow(\'shorts\')" style="background:none;border:none;color:#f0a500;cursor:pointer;">See all</button>' : '') + '</div>';
+  const grid = list => '<div style="grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">' + list.map(card).join('') + '</div>';
+  const none = '<div style="grid-column:1/-1;color:#888;text-align:center;padding:2rem 0;">Nothing here for this search</div>';
+  if (t === 'all') {
+    box.innerHTML = chips + window._srBase;
+    const hold = document.getElementById('searchMoreHolder');
+    if (hold && shorts.length) hold.insertAdjacentHTML('beforebegin', head(icon + 'Shorts', shorts.length > 6) +
+      '<div style="grid-column:1/-1;display:flex;gap:8px;overflow-x:auto;">' + shorts.slice(0, 6).map(x => '<div style="flex:0 0 31%;">' + card(x) + '</div>').join('') + '</div>');
+    return;
+  }
+  const list = t === 'shorts' ? shorts : all.filter(x => (x.media_type === 'tv') === (t === 'tv'));
+  box.innerHTML = chips + (!list.length ? none : t === 'shorts' ? grid(list) : '<div style="grid-column:1/-1;">' + _srGrid(list) + '</div>');
+}
+function _srOpenShort(id) {
+  const list = (window._searchLocal || []).filter(x => x._hasClip);
+  const it = list.find(x => String(x.id) === String(id));
+  if (it) openMpfAt({ id: it.id, _list: [it].concat(list.filter(x => x !== it)) });
+}
+
 async function handleSearch(query) {
   clearTimeout(searchTimer);
   const results = document.getElementById('searchResults');
@@ -7983,7 +8021,7 @@ async function handleSearch(query) {
         html += '<div id="searchMoreHolder" style="grid-column:1/-1;text-align:center;padding:1.25rem 0 0.5rem;">' +
           '<button id="searchMoreBtn" onclick="_searchLoadMore()" style="background:transparent;color:#f0a500;border:1px solid #f0a500;border-radius:999px;padding:0.6rem 1.4rem;font-size:0.85rem;cursor:pointer;">Show more results</button></div>';
       }
-      results.innerHTML = html;
+      window._srBase = html; _srShow("all");
       return;
     }
 
