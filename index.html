@@ -21533,7 +21533,7 @@ new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(fu
 (function () {
   var N = window.PichaSearchN;
   if (!N) return;
-  var T = ['all', 'movie', 'tv', 'shorts'], sig = '', last = -1, more = false, off = null;
+  var extra = null, busy = false, eq = '', T = ['all', 'movie', 'tv', 'shorts'], sig = '', last = -1, more = false, off = null;
   var $ = function (i) { return document.getElementById(i); };
   function views(n) { return '\u25b7 ' + (n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'K' : n || 0); }
   function card(x, s, w) {
@@ -21549,7 +21549,11 @@ new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(fu
     if (more) { all.forEach(function (x) { a.push(card(x, 0)); }); a.push({ k: 'b', t: 'Show less', a: 'see' }); }
     else { var p = all.slice(0, 20), half = p.length > 8 ? Math.ceil(p.length / 2) : p.length; row(p.slice(0, half), 0, 0.28); row(p.slice(half), 0, 0.28); }
     if (sh.length) { a.push({ k: 'h', t: 'Shorts \u00b7 See all \u203a', a: 'shorts' }); row(sh.slice(0, 6), 1, 0.31); }
-    a.push({ k: 'b', t: 'Show more results', a: 'more' });
+    if (extra === null) a.push({ k: 'b', t: busy ? 'Searching...' : 'Show more results', a: 'more' });
+    else {
+      a.push({ k: 'h', t: extra.length ? 'Not in your library yet' : 'No other results found' });
+      extra.forEach(function (x) { a.push(card(x, 0)); });
+    }
     var list = function (l, s) { return l.map(function (x) { return card(x, s); }); };
     return [a, list(all.filter(function (x) { return x.media_type !== 'tv'; }), 0), list(all.filter(function (x) { return x.media_type === 'tv'; }), 0), list(sh, 1)];
   }
@@ -21559,12 +21563,15 @@ new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(fu
     if (!o.classList.contains('active')) { if (sig && N.release) { N.release(); sig = ''; last = -1; more = false; off = null; } return; }
     if (chips.length < 4 || off === q || !chips[0].getClientRects().length) return N.hide();
     off = null;
-    var top = chips[0].parentElement.getBoundingClientRect().bottom;
+    if (q !== eq) { eq = q; extra = null; busy = false; }
+    var tb = N.icon && $('srTabs'), ic = document.querySelector('#fyt-shorts img');
+    if (N.icon && ic) N.icon(ic.src);
+    var top = tb ? tb.getBoundingClientRect().top : chips[0].parentElement.getBoundingClientRect().bottom;
     var hit = document.elementFromPoint(innerWidth / 2, Math.min(innerHeight - 40, top + 60));
     if (!hit || !o.contains(hit)) return N.hide();
     var cur = 0;
     for (var i = 0; i < 4; i++) if (/240, *165, *0|#f0a500/i.test(chips[i].style.background)) cur = i;
-    var s = q + '|' + (window._searchLocal || []).length + '|' + more, json = '';
+    var s = q + '|' + (window._searchLocal || []).length + '|' + more + '|' + busy + '|' + (extra && extra.length), json = '';
     if (s !== sig) { sig = s; json = JSON.stringify(pages()); }
     var cs = getComputedStyle(document.body);
     var rgb = function (c, d) { var m = c.match(/[\d.]+/g); return !m || m[3] === '0' ? d : (0xFF000000 | (m[0] << 16) | (m[1] << 8) | m[2]); };
@@ -21577,12 +21584,19 @@ new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(fu
     act: function (a) {
       if (a === 'see') { more = !more; tick(); }
       else if (a === 'shorts') _srShow('shorts');
-      else { off = $('searchInput').value.trim(); N.hide(); _srShow('all'); _searchLoadMore(); }
+      else if (a === 'users') { N.hide(); document.querySelector('#srTabs .sr-tab[data-t="users"]').click(); }
+      else if (a === 'more' && !busy) {
+        var q = eq; busy = true; tick();
+        _searchFetchOutside(q, window._searchLocal || []).then(function (l) {
+          if (q !== eq) return;
+          extra = l; busy = false; tick();
+        });
+      }
     },
     open: function (id, s) {
       N.hide();
       if (s) return _srOpenShort(id);
-      var x = (window._searchLocal || []).find(function (c) { return String(c.id) === id; });
+      var x = (window._searchLocal || []).concat(extra || []).find(function (c) { return String(c.id) === id; });
       if (!x) return;
       var d = document.createElement('div');
       d.style.display = 'none'; d.innerHTML = createCard(x); $('searchResults').appendChild(d);
