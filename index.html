@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script id="srSwipe">
+<head>
+<script id="ppTabPopFirst">window.addEventListener("popstate",function(e){if(window.__ppTabPop&&window.__ppTabPop(e))e.stopImmediatePropagation()},true);</script><script id="srSwipe">
 (function () {
   var x = 0, y = 0, on = false;
   function rowScrolls(el) {
@@ -16342,6 +16343,12 @@ function _serHeroPolish(s) {
     }).join("") + "</div>";
     return true;
   }
+  window.__ppTabPop = function (e) {
+    var m = $("infoModal");
+    if (view === "details" || pending || (e.state && e.state.ppview) || !m || !m.classList.contains("active")) return false;
+    apply("details");
+    return true;
+  };
   window._ppTab = function (t) { if (t === "details" && view !== "details") apply("details"); };
   window._ppSeeAll = function () { if (renderAll()) go("seeall"); };
   window._ppGridOpen = function (i) {
