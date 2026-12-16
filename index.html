@@ -4908,6 +4908,7 @@ async function loadContent() {
       media_type: v.type === 'series' ? 'tv' : 'movie',
       _hasClip: !!v.hasClip,
       _cover: v.cover || null,
+      _views: (catalogData.views || {})[key] || (catalogData.views || {})[v.tmdbId] || 0,
       _isOwned: true,
       _vj: v.vj || null,
       _part: v.part || null,
@@ -7928,16 +7929,6 @@ function _searchCollapse() {
   return true;
 }
 
-function _svFill() {
-  if (!window._svReq || Date.now() - window._svAt > 600000) {
-    window._svAt = Date.now();
-    window._svReq = fetch(API + '/short-views').then(r => r.json()).then(d => d.tot || {}).catch(() => ({}));
-  }
-  window._svReq.then(tot => document.querySelectorAll('#searchResults [data-v]').forEach(el => {
-    const n = tot[el.dataset.v] || tot[el.dataset.t] || 0;
-    el.textContent = '\u25b7 ' + (n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'K' : n);
-  }));
-}
 function _srShow(t) {
   const box = document.getElementById('searchResults');
   const all = window._searchLocal || [], shorts = all.filter(x => x._hasClip);
@@ -7953,9 +7944,8 @@ function _srShow(t) {
   const card = x => {
     const img = x._cover ? API + '/sc/' + x._cover.split('/').map(encodeURIComponent).join('/') : x._customPoster || (x.poster_path ? 'https://image.tmdb.org/t/p/w300' + x.poster_path : '');
     return '<div data-id="' + E(x.id) + '" onclick="_srOpenShort(this.dataset.id)" style="cursor:pointer;aspect-ratio:3/4;background:#222 center/cover;position:relative;background-image:url(&quot;' + E(img) + '&quot;);">' +
-      '<span data-v="' + E(x.id) + '" data-t="' + E(x.tmdbId) + '" style="position:absolute;left:6px;bottom:6px;color:#fff;font:600 12px system-ui;text-shadow:0 1px 3px #000;">\u25b7 0</span></div>';
+      '<span data-v="' + E(x.id) + '" data-t="' + E(x.tmdbId) + '" style="position:absolute;left:6px;bottom:6px;color:#fff;font:600 12px system-ui;text-shadow:0 1px 3px #000;">\u25b7 ' + (x._views >= 1e6 ? (x._views / 1e6).toFixed(1) + 'M' : x._views >= 1e3 ? (x._views / 1e3).toFixed(1) + 'K' : x._views || 0) + '</span></div>';
   };
-  setTimeout(_svFill, 0);
   const head = (label, more) => '<div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:14px 0 8px;color:#f0a500;font-size:0.85rem;"><span>' + label + '</span>' +
     (more ? '<button onclick="_srShow(\'shorts\')" style="background:none;border:none;color:#f0a500;cursor:pointer;">See all</button>' : '') + '</div>';
   const grid = list => '<div style="grid-column:1/-1;width:100vw;margin-left:calc(50% - 50vw);display:grid;grid-template-columns:repeat(3,1fr);gap:2px;">' + list.map(card).join('') + '</div>';
