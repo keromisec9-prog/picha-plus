@@ -1,6 +1,36 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script id="ppGoStudio">(function(){function lv(){/*ppLv2*/try{window.PichaHome&&PichaHome.hide&&PichaHome.hide()}catch(e){}try{window.PichaShorts&&PichaShorts.close&&PichaShorts.close()}catch(e){}try{window.PichaFeedN&&PichaFeedN.hide&&PichaFeedN.hide()}catch(e){}try{window.PichaTop&&PichaTop.show(false)}catch(e){}}window.addEventListener("pagehide",lv);window.ppGoStudio=function(){lv();try{window.PichaHome&&PichaHome.skelFeed&&PichaHome.skelFeed(0,0)}catch(e){}setTimeout(function(){location.href="studio.html"},30)}})();</script><script id="ppFetchWrap">(function(){var f=window.fetch;if(!f)return;window.fetch=function(){var a=arguments;return f.apply(this,a).catch(function(e){try{console.warn("fetch failed",a[0],e)}catch(x){}if(e&&e.name==="TypeError")throw new TypeError("Couldn’t connect. Please try again.");throw e})}})();</script>
+<head><script id="srSwipe">
+(function () {
+  var x = 0, y = 0, on = false;
+  function rowScrolls(el) {
+    for (; el && el.id !== 'searchResults' && el.id !== 'searchOverlay'; el = el.parentElement) {
+      if (el.scrollWidth > el.clientWidth + 5 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true;
+    }
+    return false;
+  }
+  function handle(e) {
+    var t = e.target;
+    if (!t || !t.closest || !t.closest('#searchOverlay.active')) return;
+    e.stopImmediatePropagation();
+    if (e.type === 'touchstart') {
+      on = e.touches.length === 1 && !!t.closest('#searchResults') && !rowScrolls(t);
+      x = e.touches[0].clientX; y = e.touches[0].clientY;
+    } else if (e.type === 'touchend' && on) {
+      on = false;
+      var dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
+      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      var chips = [].slice.call(document.querySelectorAll('#searchResults button[onclick^="_srShow("]'), 0, 4);
+      var now = chips.findIndex(function (b) { return /240, *165, *0|#f0a500/i.test(b.style.background); });
+      var next = chips[now + (dx < 0 ? 1 : -1)];
+      if (now >= 0 && next && next.offsetParent) next.click();
+    }
+  }
+  ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(function (n) {
+    window.addEventListener(n, handle, { capture: true, passive: true });
+  });
+})();
+</script><style>#searchOverlay{overflow-x:hidden!important}</style><script id="ppGoStudio">(function(){function lv(){/*ppLv2*/try{window.PichaHome&&PichaHome.hide&&PichaHome.hide()}catch(e){}try{window.PichaShorts&&PichaShorts.close&&PichaShorts.close()}catch(e){}try{window.PichaFeedN&&PichaFeedN.hide&&PichaFeedN.hide()}catch(e){}try{window.PichaTop&&PichaTop.show(false)}catch(e){}}window.addEventListener("pagehide",lv);window.ppGoStudio=function(){lv();try{window.PichaHome&&PichaHome.skelFeed&&PichaHome.skelFeed(0,0)}catch(e){}setTimeout(function(){location.href="studio.html"},30)}})();</script><script id="ppFetchWrap">(function(){var f=window.fetch;if(!f)return;window.fetch=function(){var a=arguments;return f.apply(this,a).catch(function(e){try{console.warn("fetch failed",a[0],e)}catch(x){}if(e&&e.name==="TypeError")throw new TypeError("Couldn’t connect. Please try again.");throw e})}})();</script>
 <script>window.__ppPcPop=function(e){if(window.__ppPcSwallow){window.__ppPcSwallow=false;e.stopImmediatePropagation();return true}var c=window.__ppPcCur;if(c){e.stopImmediatePropagation();c();return true}return false};window.addEventListener("popstate",function(e){try{window.__ppPcPop(e)}catch(x){}},true);</script>
 <script id="giftBackFirst">window.addEventListener("popstate",function(e){var f=window.__giftBack;if(f&&f(e)){e.stopImmediatePropagation()}},true);</script>
 <script id="mpf-cover">(function(){try{var q=new URLSearchParams(location.search);if(!(q.get('mpfcreator')&&q.get('mpfu')))return;var st=document.createElement('style');st.textContent='html.mpfcover{background:#000!important}html.mpfcover body>*{visibility:hidden!important}html.mpfcover #mpfContainer[data-overlay="1"]{visibility:visible!important}';document.head.appendChild(st);}catch(e){}})();</script><script id="mpf-deep-early">(function(){try{var q=new URLSearchParams(location.search);var c=q.get('mpfcreator'),u=q.get('mpfu');if(c&&u){window.__mpfDeep={c:c,u:u,b:q.get('mpfback')};history.replaceState(null,'',location.pathname)}}catch(e){}})();</script><style id="pp-icons-inline">
