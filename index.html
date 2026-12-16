@@ -18741,13 +18741,18 @@ window._ppFeedChips = function(){ var box = $("fyFeed"), ch = box && box.querySe
     try { rr = !!_fyForceJitter; _fyForceJitter = false; } catch(e){}
     var box = $("fyFeed"); if (box) box.style.display = "";
     var em = $("fyEmpty"); if (em) em.style.display = "none";
-    if (rr && box && box.children.length && st.n && st.list.length) {
-      try {
-        var head = st.list.slice(0, st.n), ids = {};
-        head.forEach(function(x){ ids[x.id] = 1; });
-        st.list = head.concat(rank(window._allCards || [], false, true).filter(function(x){ return !ids[x.id]; }));
-      } catch(e){}
-    } else build(rr || !st.list.length);
+    if (box && box.querySelector(".ff-c") && st.list.length) {
+      if (rr && st.n) {
+        try {
+          var head = st.list.slice(0, st.n), ids = {};
+          head.forEach(function(x){ ids[x.id] = 1; });
+          st.list = head.concat(rank(window._allCards || [], false, true).filter(function(x){ return !ids[x.id]; }));
+        } catch(e){}
+      }
+      try { _faSetup(window._faGrid && window._faGrid.isConnected ? window._faGrid : box); } catch(e){}
+      return;
+    }
+    build(rr || !st.list.length);
   };
 })();</script>
 <script id="mpf-fol">(function(){
