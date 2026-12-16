@@ -4907,6 +4907,7 @@ async function loadContent() {
       genre_ids: v.genreIds || [],
       media_type: v.type === 'series' ? 'tv' : 'movie',
       _hasClip: !!v.hasClip,
+      _cover: v.cover || null,
       _isOwned: true,
       _vj: v.vj || null,
       _part: v.part || null,
@@ -7927,6 +7928,16 @@ function _searchCollapse() {
   return true;
 }
 
+function _svFill() {
+  if (!window._svReq || Date.now() - window._svAt > 600000) {
+    window._svAt = Date.now();
+    window._svReq = fetch(API + '/short-views').then(r => r.json()).then(d => d.tot || {}).catch(() => ({}));
+  }
+  window._svReq.then(tot => document.querySelectorAll('#searchResults [data-v]').forEach(el => {
+    const n = tot[el.dataset.v] || tot[el.dataset.t] || 0;
+    el.textContent = '\u25b7 ' + (n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'K' : n);
+  }));
+}
 function _srShow(t) {
   const box = document.getElementById('searchResults');
   const all = window._searchLocal || [], shorts = all.filter(x => x._hasClip);
@@ -7940,13 +7951,14 @@ function _srShow(t) {
       (t === c[0] ? 'background:#f0a500;color:#111;border:1px solid #f0a500;' : 'background:transparent;color:inherit;border:1px solid rgba(128,128,128,.4);') +
       '">' + (c[0] === 'shorts' ? icon : '') + c[1] + '</button>').join('') + '</div>';
   const card = x => {
-    const img = x._customPoster || (x.poster_path ? 'https://image.tmdb.org/t/p/w300' + x.poster_path : '');
-    return '<div data-id="' + E(x.id) + '" onclick="_srOpenShort(this.dataset.id)" style="cursor:pointer;aspect-ratio:9/16;border-radius:10px;background:#222 center/cover;position:relative;overflow:hidden;' +
-      'background-image:url(&quot;' + E(img) + '&quot;);"><span style="position:absolute;left:0;right:0;bottom:0;padding:18px 6px 6px;font-size:0.72rem;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.85));">\u25b7 ' + E(x.title) + '</span></div>';
+    const img = x._cover ? API + '/sc/' + x._cover.split('/').map(encodeURIComponent).join('/') : x._customPoster || (x.poster_path ? 'https://image.tmdb.org/t/p/w300' + x.poster_path : '');
+    return '<div data-id="' + E(x.id) + '" onclick="_srOpenShort(this.dataset.id)" style="cursor:pointer;aspect-ratio:3/4;background:#222 center/cover;position:relative;background-image:url(&quot;' + E(img) + '&quot;);">' +
+      '<span data-v="' + E(x.id) + '" data-t="' + E(x.tmdbId) + '" style="position:absolute;left:6px;bottom:6px;color:#fff;font:600 12px system-ui;text-shadow:0 1px 3px #000;">\u25b7 0</span></div>';
   };
+  setTimeout(_svFill, 0);
   const head = (label, more) => '<div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:14px 0 8px;color:#f0a500;font-size:0.85rem;"><span>' + label + '</span>' +
     (more ? '<button onclick="_srShow(\'shorts\')" style="background:none;border:none;color:#f0a500;cursor:pointer;">See all</button>' : '') + '</div>';
-  const grid = list => '<div style="grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">' + list.map(card).join('') + '</div>';
+  const grid = list => '<div style="grid-column:1/-1;width:100vw;margin-left:calc(50% - 50vw);display:grid;grid-template-columns:repeat(3,1fr);gap:2px;">' + list.map(card).join('') + '</div>';
   const none = '<div style="grid-column:1/-1;color:#888;text-align:center;padding:2rem 0;">Nothing here for this search</div>';
   if (t === 'all') {
     box.innerHTML = chips + window._srBase;
@@ -21474,6 +21486,27 @@ new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(fu
   function sweep() { document.querySelectorAll('video').forEach(quiet); }
   document.addEventListener('playing', function (e) { if (e.target.tagName === 'VIDEO') quiet(e.target); }, true);
   new MutationObserver(function () { sweep(); setTimeout(sweep, 400); }).observe(o, { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
+<script id="srBackFix">
+(function () {
+  var render = window._srShow, pushed = false;
+  if (!render) return;
+  var btn = document.createElement('button');
+  btn.id = 'srBackBtn'; btn.hidden = true;
+  btn.onclick = function () { pushed = false; render('all'); };
+  document.body.appendChild(btn);
+  window._srShow = function (t) {
+    render(t);
+    if (t !== 'all' && !pushed) { history.pushState({ sr: 1 }, ''); pushed = true; }
+    else if (t === 'all' && pushed) history.back();
+  };
+  window.addEventListener('popstate', function (e) {
+    if (!pushed || (e.state && e.state.sr)) return;
+    if (!document.getElementById('searchOverlay').classList.contains('active')) { pushed = false; return; }
+    e.stopImmediatePropagation();
+    btn.click();
+  }, true);
 })();
 </script>
 </body>
