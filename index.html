@@ -21462,5 +21462,19 @@ new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(fu
  if(n.nodeType===1&&n.id==='ppCr'){var c=n.querySelector('.crmsg');if(c&&c.textContent.trim()==='Lindako'){c.style.cssText+=';display:block;width:100%;padding:0';c.innerHTML=profHTML()}}})})}).observe(document.body,{childList:true});
 })();
 </script>
+<script id="searchQuiet">
+(function () {
+  var o = document.getElementById('searchOverlay');
+  if (!o) return;
+  function quiet(v) {
+    if (!o.classList.contains('active') || o.contains(v)) return;
+    var top = document.elementFromPoint(innerWidth / 2, innerHeight / 3);
+    if (top && o.contains(top)) v.pause();
+  }
+  function sweep() { document.querySelectorAll('video').forEach(quiet); }
+  document.addEventListener('playing', function (e) { if (e.target.tagName === 'VIDEO') quiet(e.target); }, true);
+  new MutationObserver(function () { sweep(); setTimeout(sweep, 400); }).observe(o, { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
 </body>
 </html>
