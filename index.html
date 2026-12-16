@@ -21556,7 +21556,8 @@ new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(fu
   function tick() {
     var o = $('searchOverlay'), box = $('searchResults'), q = $('searchInput').value.trim();
     var chips = box.querySelectorAll('button[onclick^="_srShow("]');
-    if (!o.classList.contains('active') || chips.length < 4 || off === q) return N.hide();
+    if (!o.classList.contains('active')) { if (sig && N.release) { N.release(); sig = ''; last = -1; more = false; off = null; } return; }
+    if (chips.length < 4 || off === q) return N.hide();
     off = null;
     var top = chips[0].parentElement.getBoundingClientRect().bottom;
     var hit = document.elementFromPoint(innerWidth / 2, Math.min(innerHeight - 40, top + 60));
@@ -21569,6 +21570,7 @@ new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(fu
     var rgb = function (c, d) { var m = c.match(/[\d.]+/g); return !m || m[3] === '0' ? d : (0xFF000000 | (m[0] << 16) | (m[1] << 8) | m[2]); };
     N.show(top, cur, rgb(cs.backgroundColor, 0xFF0F0F0F | 0), rgb(cs.color, -1), json);
     if (cur !== last) { last = cur; N.select(cur); }
+    while (box.children.length > 1) box.lastElementChild.remove();
   }
   window._srNat = {
     page: function (p) { last = p; _srShow(T[p]); },
