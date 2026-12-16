@@ -9346,12 +9346,17 @@ function _ppVjSort(names, cnt) {
 }
 
 function _ppDemote(list, nameOf) {
-  const low = x => String(nameOf(x)).trim().toLowerCase() === 'vj junior';
-  const i = list.findIndex(low);
-  if (i < 0) return list;
-  const out = list.filter(x => !low(x));
-  out.splice(i + 4, 0, ...list.filter(low));
-  return out;
+  let down = window._vjDown;
+  if (!down) { try { down = JSON.parse(localStorage.getItem('pp_vjdown')); } catch (e) {} }
+  Object.entries(down || {}).forEach(([name, n]) => {
+    const hit = x => String(nameOf(x)).trim().toLowerCase() === name.toLowerCase();
+    const i = list.findIndex(hit);
+    if (i < 0) return;
+    const out = list.filter(x => !hit(x));
+    out.splice(i + n, 0, ...list.filter(hit));
+    list = out;
+  });
+  return list;
 }
 
 function _ppDemoteRows(box) {
@@ -9372,7 +9377,9 @@ function _ppVjOf(c) {
   return cr && cr.r === 'vj' ? cr.u : '';
 }
 
-function _ppVjSave(order) {
+function _ppVjSave(order, down) {
+  window._vjDown = down || {};
+  try { localStorage.setItem('pp_vjdown', JSON.stringify(window._vjDown)); } catch (e) {}
   window._vjRank = order;
   try { localStorage.setItem('pp_vjrank', JSON.stringify(order)); } catch (e) {}
   if (!allCards.length) return;
@@ -13011,7 +13018,7 @@ function bnBuildVJList() {
   if (!window._vjProfLoading) {
     window._vjProfLoading = true;
     fetch(API + '/vj-ranking').then(r => r.json())
-      .then(d => { _ppVjSave(d.order || []); _bnRenderVJCards(); })
+      .then(d => { _ppVjSave(d.order || [], d.down); _bnRenderVJCards(); })
       .catch(() => {});
     fetch(API + '/vj-profiles')
       .then(r => r.json())
@@ -18114,7 +18121,7 @@ window._mpfWatchFull=function(idx){
   function loadVJ(){
     if (window._vjProfLoading) { if (!window._vjProfiles) setTimeout(refreshVJ, 1800); return; }
     window._vjProfLoading = true;
-    fetch(API + "/vj-ranking").then(function(r){ return r.json(); }).then(function(d){ _ppVjSave(d.order || []); refreshVJ(); }).catch(function(){});
+    fetch(API + "/vj-ranking").then(function(r){ return r.json(); }).then(function(d){ _ppVjSave(d.order || [], d.down); refreshVJ(); }).catch(function(){});
     fetch(API + "/vj-profiles").then(function(r){ return r.json(); }).then(function(d){ window._vjProfiles = d.profiles || {}; refreshVJ(); }).catch(function(){ window._vjProfLoading = false; });
   }
   function _ffMark(scored){
