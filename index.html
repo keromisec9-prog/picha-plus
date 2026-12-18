@@ -8235,10 +8235,6 @@ if (!document.getElementById('sbLinkCss')) {
 
 function renderBarLine(bar, cls, innerHTML, hasLink) {
   bar.className = cls;
-  if (hasLink) {
-    bar.innerHTML = `<span class="sb-swipe-wrap" id="sbLineWrap">${innerHTML}</span>`;
-    return Promise.resolve(Math.min(20000, 5000 + (bar.textContent || '').length * 70));
-  }
   bar.innerHTML = `<span class="sb-marquee-wrap" id="sbLineWrap"><span class="sb-marquee-track" id="sbLineTrack">${innerHTML}</span></span>`;
   const wrap = document.getElementById('sbLineWrap'), track = document.getElementById('sbLineTrack');
   wrap.style.display = 'block'; wrap.style.overflow = 'hidden';
@@ -8246,9 +8242,15 @@ function renderBarLine(bar, cls, innerHTML, hasLink) {
   track.style.animation = 'none'; track.style.paddingLeft = '0'; track.style.paddingRight = '0';
   track.style.willChange = 'transform';
   bar.style.contain = 'layout paint'; wrap.style.contain = 'paint';
+  let rs = 0;
+  const hold = () => { clearTimeout(rs); track.style.animationPlayState = 'paused'; };
+  const free = () => { clearTimeout(rs); rs = setTimeout(() => { track.style.animationPlayState = 'running'; }, 2500); };
+  wrap.addEventListener('touchstart', hold, { passive: true });
+  wrap.addEventListener('touchend', free, { passive: true });
+  wrap.addEventListener('touchcancel', free, { passive: true });
   return new Promise(res => requestAnimationFrame(() => {
     const total = track.offsetWidth - wrap.clientWidth + 24;
-    if (total <= 26) return res(6000);
+    if (total <= 26) return res(hasLink ? 9000 : 6000);
     if (!document.getElementById('sbSlideCss')) {
       const st = document.createElement('style'); st.id = 'sbSlideCss';
       st.textContent = '@keyframes sbSlide{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--sbx),0,0)}}';
