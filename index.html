@@ -8236,10 +8236,14 @@ function renderBarLine(bar, cls, innerHTML, hasLink) {
   return new Promise(res => requestAnimationFrame(() => {
     const total = track.offsetWidth - wrap.clientWidth + 24;
     if (total <= 26) return res(6000);
-    const anim = track.animate(
-      [{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(-' + Math.round(total) + 'px,0,0)' }],
-      { duration: total / 35 * 1000, delay: 1500, easing: 'linear', fill: 'forwards' });
-    anim.finished.then(() => res(2000)).catch(() => res(0));
+    if (!document.getElementById('sbSlideCss')) {
+      const st = document.createElement('style'); st.id = 'sbSlideCss';
+      st.textContent = '@keyframes sbSlide{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--sbx),0,0)}}';
+      document.head.appendChild(st);
+    }
+    track.style.setProperty('--sbx', '-' + Math.round(total) + 'px');
+    track.addEventListener('animationend', () => res(2000), { once: true });
+    track.style.animation = 'sbSlide ' + (total / 35).toFixed(2) + 's linear 1.5s forwards';
   }));
 }
 
