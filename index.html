@@ -8220,11 +8220,24 @@ async function pollBroadcastMessage() {
   updateUI();
 }
 
+function linkifyMsg(t) {
+  return esc(t).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<]+)/g, function (m, label, u1, u2) {
+    var url = u1 || u2, tail = '';
+    if (u2) { var x = /[.,!?;:]+$/.exec(url); if (x) { tail = x[0]; url = url.slice(0, -tail.length); } }
+    return '<a href="' + url + '" target="_blank" rel="noopener noreferrer" class="sb-link">' + (label || url.replace(/^https?:\/\/(www\.)?/, '')) + '</a>' + tail;
+  });
+}
+if (!document.getElementById('sbLinkCss')) {
+  var _sbl = document.createElement('style'); _sbl.id = 'sbLinkCss';
+  _sbl.textContent = '.sb-link{color:inherit;text-decoration:underline;font-weight:600}';
+  document.head.appendChild(_sbl);
+}
+
 function renderBarLine(bar, cls, innerHTML, hasLink) {
   bar.className = cls;
   if (hasLink) {
     bar.innerHTML = `<span class="sb-swipe-wrap" id="sbLineWrap">${innerHTML}</span>`;
-    return Promise.resolve(9000);
+    return Promise.resolve(Math.min(20000, 5000 + (bar.textContent || '').length * 70));
   }
   bar.innerHTML = `<span class="sb-marquee-wrap" id="sbLineWrap"><span class="sb-marquee-track" id="sbLineTrack">${innerHTML}</span></span>`;
   const wrap = document.getElementById('sbLineWrap'), track = document.getElementById('sbLineTrack');
@@ -8256,8 +8269,10 @@ function applyStatusBarCycle(subClass, subHTML) {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const items = [];
   if (subHTML && subHTML.trim()) items.push(() => renderBarLine(bar, subClass, subHTML, subHTML.includes('<a ')));
-  if (_broadcastMsg) items.push(() => renderBarLine(bar, 'status-bar broadcast-active',
-    `<span class="material-symbols-rounded" style="font-size:1rem;vertical-align:middle;line-height:1;margin-right:0.4rem;">campaign</span>${esc(_broadcastMsg)}`));
+  if (_broadcastMsg) items.push(() => {
+    const html = `<span class="material-symbols-rounded" style="font-size:1rem;vertical-align:middle;line-height:1;margin-right:0.4rem;">campaign</span>${linkifyMsg(_broadcastMsg)}`;
+    return renderBarLine(bar, 'status-bar broadcast-active', html, html.includes('<a '));
+  });
   if (!items.length) { renderBarLine(bar, subClass, subHTML || '', false); return; }
   (async () => {
     for (let i = 0; tok === window._sbTok; i++) {
