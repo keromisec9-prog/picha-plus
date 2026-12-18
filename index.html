@@ -8223,57 +8223,48 @@ async function pollBroadcastMessage() {
 function renderBarLine(bar, cls, innerHTML, hasLink) {
   bar.className = cls;
   if (hasLink) {
-    // Swipeable, not auto-animated — avoids a moving target for the link inside
     bar.innerHTML = `<span class="sb-swipe-wrap" id="sbLineWrap">${innerHTML}</span>`;
-  } else {
-    bar.innerHTML = `<span class="sb-marquee-wrap" id="sbLineWrap"><span class="sb-marquee-track" id="sbLineTrack">${innerHTML}</span></span>`;
-    requestAnimationFrame(() => {
-      const wrap = document.getElementById('sbLineWrap');
-      const track = document.getElementById('sbLineTrack');
-      if (wrap && track && track.scrollWidth > wrap.clientWidth) {
-        track.classList.add('sb-scrolling');
-      }
-    });
+    return Promise.resolve(9000);
   }
+  bar.innerHTML = `<span class="sb-marquee-wrap" id="sbLineWrap"><span class="sb-marquee-track" id="sbLineTrack">${innerHTML}</span></span>`;
+  const wrap = document.getElementById('sbLineWrap'), track = document.getElementById('sbLineTrack');
+  wrap.style.display = 'block'; wrap.style.overflow = 'hidden';
+  track.style.display = 'inline-block'; track.style.whiteSpace = 'nowrap';
+  track.style.animation = 'none'; track.style.paddingLeft = '0'; track.style.paddingRight = '0';
+  track.style.willChange = 'transform';
+  return new Promise(res => requestAnimationFrame(() => {
+    const total = track.offsetWidth - wrap.clientWidth + 24;
+    if (total <= 26) return res(6000);
+    const anim = track.animate(
+      [{ transform: 'translateX(0)' }, { transform: 'translateX(-' + total + 'px)' }],
+      { duration: total / 35 * 1000, delay: 1500, easing: 'linear', fill: 'forwards' });
+    anim.finished.then(() => res(2000)).catch(() => res(0));
+  }));
 }
 
 function applyStatusBarCycle(subClass, subHTML) {
   const bar = document.getElementById('statusBar');
   clearInterval(_statusCycleInterval);
+  const tok = window._sbTok = (window._sbTok || 0) + 1;
   bar.style.transition = 'opacity 0.5s ease';
   bar.style.opacity = '1';
-
-  function renderSub() {
-    renderBarLine(bar, subClass, subHTML, subHTML.includes('<a '));
-  }
-  function renderBroadcast() {
-    renderBarLine(bar, 'status-bar broadcast-active',
-      `<span class="material-symbols-rounded" style="font-size:1rem;vertical-align:middle;line-height:1;margin-right:0.4rem;">campaign</span>${esc(_broadcastMsg)}`
-    );
-  }
-
-  if (!_broadcastMsg) {
-    renderSub();
-    return;
-  }
-
-  const hasSubContent = !!(subHTML && subHTML.trim());
-  if (!hasSubContent) {
-    renderBroadcast();
-    return;
-  }
-
-  let showingBroadcast = false;
-  renderSub();
-
-  _statusCycleInterval = setInterval(() => {
-    bar.style.opacity = '0';
-    setTimeout(() => {
-      showingBroadcast = !showingBroadcast;
-      if (showingBroadcast) renderBroadcast(); else renderSub();
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const items = [];
+  if (subHTML && subHTML.trim()) items.push(() => renderBarLine(bar, subClass, subHTML, subHTML.includes('<a ')));
+  if (_broadcastMsg) items.push(() => renderBarLine(bar, 'status-bar broadcast-active',
+    `<span class="material-symbols-rounded" style="font-size:1rem;vertical-align:middle;line-height:1;margin-right:0.4rem;">campaign</span>${esc(_broadcastMsg)}`));
+  if (!items.length) { renderBarLine(bar, subClass, subHTML || '', false); return; }
+  (async () => {
+    for (let i = 0; tok === window._sbTok; i++) {
+      const shown = items[i % items.length]();
       bar.style.opacity = '1';
-    }, 500);
-  }, 6000);
+      const hold = await shown;
+      if (tok !== window._sbTok) return;
+      await sleep(hold);
+      if (tok !== window._sbTok) return;
+      if (items.length > 1 || hold > 0) { bar.style.opacity = '0'; await sleep(500); }
+    }
+  })();
 }
 
 setInterval(pollBroadcastMessage, 60000);
