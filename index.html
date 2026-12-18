@@ -8232,11 +8232,12 @@ function renderBarLine(bar, cls, innerHTML, hasLink) {
   track.style.display = 'inline-block'; track.style.whiteSpace = 'nowrap';
   track.style.animation = 'none'; track.style.paddingLeft = '0'; track.style.paddingRight = '0';
   track.style.willChange = 'transform';
+  bar.style.contain = 'layout paint'; wrap.style.contain = 'paint';
   return new Promise(res => requestAnimationFrame(() => {
     const total = track.offsetWidth - wrap.clientWidth + 24;
     if (total <= 26) return res(6000);
     const anim = track.animate(
-      [{ transform: 'translateX(0)' }, { transform: 'translateX(-' + total + 'px)' }],
+      [{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(-' + Math.round(total) + 'px,0,0)' }],
       { duration: total / 35 * 1000, delay: 1500, easing: 'linear', fill: 'forwards' });
     anim.finished.then(() => res(2000)).catch(() => res(0));
   }));
