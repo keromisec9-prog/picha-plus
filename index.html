@@ -8243,8 +8243,9 @@ function renderBarLine(bar, cls, innerHTML, hasLink) {
   track.style.willChange = 'transform';
   bar.style.contain = 'layout paint'; wrap.style.contain = 'paint';
   let rs = 0;
-  const hold = () => { clearTimeout(rs); track.style.animationPlayState = 'paused'; };
-  const free = () => { clearTimeout(rs); rs = setTimeout(() => { track.style.animationPlayState = 'running'; }, 2500); };
+  let anim = null;
+  const hold = () => { clearTimeout(rs); if (anim) anim.pause(); else track.style.animationPlayState = 'paused'; };
+  const free = () => { clearTimeout(rs); rs = setTimeout(() => { if (anim) anim.play(); else track.style.animationPlayState = 'running'; }, 2500); };
   wrap.addEventListener('touchstart', hold, { passive: true });
   wrap.addEventListener('touchend', free, { passive: true });
   wrap.addEventListener('touchcancel', free, { passive: true });
@@ -8256,9 +8257,14 @@ function renderBarLine(bar, cls, innerHTML, hasLink) {
       st.textContent = '@keyframes sbSlide{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--sbx),0,0)}}';
       document.head.appendChild(st);
     }
-    track.style.setProperty('--sbx', '-' + Math.round(total) + 'px');
-    track.addEventListener('animationend', () => res(2000), { once: true });
-    track.style.animation = 'sbSlide ' + (total / 35).toFixed(2) + 's linear 1.5s forwards';
+    if (track.animate) {
+      anim = track.animate([{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(-' + Math.round(total) + 'px,0,0)' }], { duration: Math.round(total / 35 * 1000), delay: 1500, easing: 'linear', fill: 'forwards' });
+      anim.onfinish = () => res(2000);
+    } else {
+      track.style.setProperty('--sbx', '-' + Math.round(total) + 'px');
+      track.addEventListener('animationend', () => res(2000), { once: true });
+      track.style.animation = 'sbSlide ' + (total / 35).toFixed(2) + 's linear 1.5s forwards';
+    }
   }));
 }
 
