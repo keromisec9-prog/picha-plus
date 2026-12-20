@@ -8224,7 +8224,7 @@ function linkifyMsg(t) {
   return esc(t).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<]+)/g, function (m, label, u1, u2) {
     var url = u1 || u2, tail = '';
     if (u2) { var x = /[.,!?;:]+$/.exec(url); if (x) { tail = x[0]; url = url.slice(0, -tail.length); } }
-    return '<a href="' + url + '" target="_blank" rel="noopener noreferrer" class="sb-link">' + (label || url.replace(/^https?:\/\/(www\.)?/, '')) + '</a>' + tail;
+    return '<a href="' + url + '"' + (window.PichaApk ? '' : ' target="_blank" rel="noopener noreferrer"') + ' class="sb-link">' + (label || url.replace(/^https?:\/\/(www\.)?/, '')) + '</a>' + tail;
   });
 }
 if (!document.getElementById('sbLinkCss')) {
