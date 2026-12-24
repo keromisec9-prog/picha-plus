@@ -2,3 +2,5 @@ User-agent: *
 Allow: /
 
 Sitemap: https://mypicha.uk/sitemap.xml
+
+Sitemap: https://mypicha.uk/market/sitemap.xml
