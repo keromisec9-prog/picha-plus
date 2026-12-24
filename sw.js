@@ -1,3 +1,5 @@
+self.addEventListener('fetch',e=>{const p=new URL(e.request.url).pathname;if(p==='/market'||p.startsWith('/market/'))e.stopImmediatePropagation()});
+self.addEventListener('install',()=>self.skipWaiting());
 const CACHE_NAME = 'picha-plus-20261220-101233';
 const APP_SHELL = [
   '/',
