@@ -4312,6 +4312,26 @@ document.getElementById('rcPay').textContent='Recharge \u00b7 UGX 1,000';
           });
         })();
         </script>
+        <div id="acctOneFollowWrap">
+          <div class="acct-label" id="acctOneFollowLabel">App</div>
+          <div class="acct-card acct-row">
+            <div>
+              <div style="font-size:0.9rem;font-weight:600;">One Follow</div>
+              <div style="font-size:0.78rem;color:#888;margin-top:0.15rem;">Following someone on MyPicha+ or Market follows them on both</div>
+            </div>
+            <input type="checkbox" id="acctOneFollow" checked style="width:22px;height:22px;flex-shrink:0;accent-color:#f0c030;">
+          </div>
+        </div>
+        <script>
+        (function(){
+          var cb=document.getElementById('acctOneFollow'),u='https://api.mypicha.uk/studio/onefollow';
+          if(window.PichaApp)document.getElementById('acctOneFollowLabel').style.display='none';
+          function hdr(){var t='';try{t=localStorage.getItem('pichaplus_session')||''}catch(e){}return{'Content-Type':'application/json','X-Session-Token':t}}
+          function load(){fetch(u,{headers:hdr()}).then(function(r){return r.json()}).then(function(d){if(d.ok)cb.checked=d.on}).catch(function(){})}
+          cb.onchange=function(){var want=cb.checked;fetch(u,{method:'POST',headers:hdr(),body:JSON.stringify({on:want})}).then(function(r){return r.json()}).then(function(d){if(!d.ok)throw 1}).catch(function(){cb.checked=!want;try{showToast('Could not save. Please try again.','error')}catch(e){}})};
+          load();
+        })();
+        </script>
         <div class="acct-label">Security &amp; Privacy</div>
         <div class="acct-card">
           <div class="acct-h">Sign-in &amp; password</div>
